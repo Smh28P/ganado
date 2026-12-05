@@ -392,10 +392,10 @@ function importeEv(e) {
   return `<span class="num">−${money(e.monto + (e.tipo === 'compra' ? e.gastos_extra : 0))}</span>`;
 }
 const pendientes = () => new Set(queue.filter(o => o.op === 'add').map(o => o.ev.id));
-function filaEv(e, pend) {
+function filaEv(e, pend, conFecha) {
   return `<button class="row list-btn tap" data-ev="${esc(e.id)}">
     <span class="badge b-${esc(e.tipo)}">${ico(e.tipo in TIPO ? e.tipo : 'gasto')}</span>
-    <div class="grow"><div class="t">${tituloEv(e)}</div><div class="s">${esc(detalleEv(e))}</div></div>
+    <div class="grow"><div class="t">${tituloEv(e)}</div><div class="s">${conFecha ? esc(fechaMedia(e.fecha)) + (detalleEv(e) ? ' · ' : '') : ''}${esc(detalleEv(e))}</div></div>
     ${pend.has(e.id) ? `<span class="muted" title="Por sincronizar">${ico('clock', 16)}</span>` : ''}
     <div class="amt">${importeEv(e)}</div></button>`;
 }
@@ -478,7 +478,7 @@ function vistaHato() {
     <button class="row list-btn tap" data-pesar="${esc(a.clave)}"><div class="grow"><div class="t"><b>${esc(a.clave)}</b></div><div class="s">Último peso ${kg(a.ult.peso)} el ${fechaMedia(a.ult.fecha)}</div></div>
     <span class="pill amber">${a.sinPesar} días</span></button>`).join('')}</section>` : ''}
   <div class="h2">Últimos registros ${db.eventos.length ? '<button data-tab-go="bitacora" style="font-weight:500;color:var(--text-3)">Ver todo</button>' : ''}</div>
-  <section class="card" style="padding:4px 16px">${recientes.length ? recientes.map(e => filaEv(e, pend)).join('') : '<div class="empty">Registra tu primera compra con el botón +</div>'}</section>`;
+  <section class="card" style="padding:4px 16px">${recientes.length ? recientes.map(e => filaEv(e, pend, true)).join('') : '<div class="empty">Registra tu primera compra con el botón +</div>'}</section>`;
 }
 
 function vistaGanado() {
@@ -635,25 +635,52 @@ function grafica(pesos) {
 function fichaAnimal(clave) {
   const a = calcular()[clave]; if (!a) return;
   const pill = { activo: '<span class="pill green">Activa</span>', vendido: '<span class="pill blue">Vendida</span>', baja: '<span class="pill red">Baja</span>' }[a.estado];
-  const sub = [a.info.arete ? `Arete ${a.info.arete}` : '', a.info.raza, a.info.sexo,
-    a.compra ? `comprada el ${fechaMedia(a.compra.fecha)}${a.compra.contraparte ? ' a ' + a.compra.contraparte : ''}` : ''].filter(Boolean).join(' · ');
+  const sub = [a.info.arete ? `Arete ${a.info.arete}` : '', a.info.raza, a.info.sexo, a.compra && a.compra.lote ? `Lote ${a.compra.lote}` : ''].filter(Boolean).join(' · ');
+  const precioTxt = e => num(e.precio_kg) ? `${money(num(e.precio_kg))}/kg` : `${money(e.monto)} por cabeza`;
+  const meses = d => d >= 45 ? ` (${fmtN.format(d / 30.44)} meses)` : '';
+  const dato = (k, v) => v === '' || v == null ? '' : `<div class="row"><div class="grow"><div class="t muted">${k}</div></div><div class="amt" style="font-size:14px;white-space:normal;max-width:62%">${v}</div></div>`;
+  const bloque = (titulo, filas) => `<div class="field-l" style="margin-top:18px"><span style="display:inline-flex;align-items:center;gap:6px">${titulo}</span></div><div class="resumen desg" style="margin-top:0">${filas.join('')}</div>`;
+  const a_nota = t => t ? `<span style="font-weight:400;color:var(--text-2)">${t}</span>` : '';
+  const hist = [];
+  if (a.compra) hist.push(bloque(`${ico('compra', 15)} Compra`, [
+    dato('Fecha', fechaMedia(a.compra.fecha)),
+    dato('Peso', num(a.compra.peso) ? kg(num(a.compra.peso)) : 'sin pesar'),
+    dato('Precio', precioTxt(a.compra)),
+    dato('Importe', `<span class="num">${money(a.compra.monto)}</span>`),
+    a.compra.gastos_extra ? dato('Gastos de compra', `<span class="num">${money(a.compra.gastos_extra)}</span>`) : '',
+    dato('Proveedor', esc(a.compra.contraparte)),
+    dato('Nota', a_nota(esc(a.compra.nota)))]));
+  if (a.venta) hist.push(bloque(`${ico('venta', 15)} Venta`, [
+    dato('Fecha', fechaMedia(a.venta.fecha)),
+    dato('Peso', num(a.venta.peso) ? kg(num(a.venta.peso)) : 'sin pesar'),
+    dato('Precio', precioTxt(a.venta)),
+    dato('Importe', `<span class="num pos">${money(a.venta.monto)}</span>`),
+    a.venta.gastos_extra ? dato('Gastos de venta', `<span class="num">${money(a.venta.gastos_extra)}</span>`) : '',
+    dato('Comprador', esc(a.venta.contraparte)),
+    dato('Nota', a_nota(esc(a.venta.nota)))]));
+  if (a.baja) hist.push(bloque(`${ico('baja', 15)} Baja`, [dato('Fecha', fechaMedia(a.baja.fecha)), dato('Causa', esc(a.baja.nota) || 'sin especificar')]));
+  if (a.compra) hist.push(bloque('Tiempo', [
+    dato(a.estado === 'activo' ? 'Desde la compra hasta hoy' : `De la compra a la ${a.venta ? 'venta' : 'baja'}`, `<span class="num">${a.dias} días${meses(a.dias)}</span>`),
+    a.pesos.length > 1 ? dato('Pesajes', `${a.pesos.filter(p => p.tipo === 'pesaje').length}`) : '']));
   const pend = pendientes();
   const filaD = (t, v, cls = '') => `<div class="row ${cls}"><div class="grow"><div class="t">${t}</div></div><div class="amt num">${v}</div></div>`;
   abrirHoja(`<div class="sheet-title">${esc(a.clave)} ${pill}<button class="icon-btn" data-editar style="margin-left:auto" aria-label="Editar datos">${ico('lapiz', 19)}</button></div>
     <div class="help">${esc(sub) || 'Sin datos'}${a.info.nota ? `<br>${esc(a.info.nota)}` : ''}</div>
     <div class="stats">
       <div><div class="k">Costo total</div><div class="v num">${money0(a.costo)}</div></div>
-      <div><div class="k">${a.estado === 'vendido' ? 'Utilidad' : a.estado === 'baja' ? 'Pérdida' : 'Utilidad estimada'}</div><div class="v num ${a.utilidad >= 0 ? 'pos' : 'neg'}">${signo(a.utilidad, money0)}</div></div>
-      <div><div class="k">${a.estado === 'vendido' ? 'Peso de venta' : 'Último peso'}</div><div class="v num">${a.ult ? kg(a.ult.peso) : '—'}</div></div>
+      <div><div class="k">${a.estado === 'vendido' ? 'Utilidad' : a.estado === 'baja' ? 'Pérdida' : 'Utilidad estimada'}</div><div class="v num ${a.utilidad >= 0 ? 'pos' : 'neg'}">${signo(a.utilidad, money0)}</div>${a.rend != null ? `<div class="k">${pct(a.rend)} sobre el costo</div>` : ''}</div>
+      <div><div class="k">${a.estado === 'vendido' ? 'Peso de venta' : 'Último peso'}</div><div class="v num">${a.estado === 'vendido' ? (num(a.venta.peso) ? kg(num(a.venta.peso)) : '—') : a.ult ? kg(a.ult.peso) : '—'}</div></div>
       <div><div class="k">Kilos ganados</div><div class="v num">${a.kgGan != null ? (a.kgGan >= 0 ? '+' : '') + kg(a.kgGan) : '—'}</div></div>
       <div><div class="k">Ganancia diaria</div><div class="v num">${a.gdp != null ? fmtN.format(a.gdp) + ' kg' : '—'}</div></div>
       <div><div class="k">Días en tu poder</div><div class="v num">${a.dias}</div></div>
-      <div><div class="k">Precio de equilibrio</div><div class="v num">${a.equilibrio ? money(a.equilibrio) + '/kg' : '—'}</div></div>
+      ${a.estado === 'vendido' ? `<div><div class="k">Precio de venta</div><div class="v num">${num(a.venta.precio_kg) ? money(num(a.venta.precio_kg)) + '/kg' : money0(a.venta.monto)}</div>${num(a.venta.precio_kg) ? '' : '<div class="k">por cabeza</div>'}</div>`
+        : `<div><div class="k">Precio de equilibrio</div><div class="v num">${a.equilibrio ? money(a.equilibrio) + '/kg' : '—'}</div></div>`}
       <div><div class="k">Costo por kg producido</div><div class="v num">${a.costoKgProd != null ? money(a.costoKgProd) : '—'}</div></div>
     </div>
     ${a.estado === 'activo' && a.equilibrio ? `<div class="help" style="margin-top:8px">Para no perder, véndela a más de <b class="num">${money(a.equilibrio)}/kg</b> con su último peso.</div>` : ''}
+    ${hist.join('')}
     ${a.pesos.length >= 2 ? `<div class="field-l" style="margin-top:18px">Peso</div>${grafica(a.pesos)}` : ''}
-    <div class="field-l" style="margin-top:18px">Desglose</div>
+    <div class="field-l" style="margin-top:18px">Cuentas</div>
     <div class="resumen desg" style="margin-top:0">
       ${filaD(`Compra${a.compra && num(a.compra.precio_kg) && num(a.compra.peso) ? ` <span class="muted">${kg(num(a.compra.peso))} × ${money(num(a.compra.precio_kg))}</span>` : ''}`, money(a.costoCompra))}
       ${a.gCompra ? filaD('Gastos de compra', money(a.gCompra)) : ''}
@@ -667,7 +694,13 @@ function fichaAnimal(clave) {
       <button class="btn mid" data-a="pesaje">${ico('pesaje', 18)} Pesar</button><button class="btn mid" data-a="gasto">${ico('gasto', 18)} Gasto</button>
       <button class="btn mid primary" data-a="venta">${ico('venta', 18)} Vender</button><button class="btn mid danger" data-a="baja">Dar de baja</button></div>` : ''}
     <div class="field-l" style="margin-top:18px">Bitácora <b>${a.eventos.length}</b></div>
-    <div>${[...a.eventos].reverse().map(e => filaEv(e, pend)).join('')}</div>`, sh => {
+    <div>${[...a.eventos].reverse().map(e => {
+      const cs = lista(e.animales);
+      if (e.tipo !== 'gasto' || cs.length < 2) return filaEv(e, pend, true);
+      return `<button class="row list-btn tap" data-ev="${esc(e.id)}"><span class="badge b-gasto">${ico('gasto')}</span>
+        <div class="grow"><div class="t">${esc(e.concepto || 'Gasto')}</div><div class="s">${esc(fechaMedia(e.fecha))} · su parte de ${money(e.monto)} entre ${cs.length}${e.nota ? ' · ' + esc(e.nota) : ''}</div></div>
+        <div class="amt num">−${money(e.monto / cs.length)}</div></button>`;
+    }).join('')}</div>`, sh => {
     sh.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const t = b.dataset.a;
       despues(() => t === 'baja' ? hojaBaja(clave) : abrirCaptura(t, { animal: clave }));
