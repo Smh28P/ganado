@@ -965,6 +965,20 @@ function hojaCaja() {
       <div><div class="k">Aportado por ti</div><div class="v num">${money(c.aportado - c.retirado)}</div><div class="k">${c.retirado ? `${money0(c.aportado)} aportado − ${money0(c.retirado)} retirado` : 'sin retiros'}</div></div>
     </div>
     <div class="caja-btns"><button class="btn mid" data-cm="aporte">${ico('aporte', 18)} Agregar</button><button class="btn mid" data-cm="retiro">${ico('retiro', 18)} Retirar</button></div>
+    <div class="field-l" style="margin-top:18px">¿De dónde sale el saldo?</div>
+    <div class="resumen desg" style="margin-top:0">${(() => {
+      const suma = t => c.movs.filter(m => m.e.tipo === t).reduce((x, m) => x + m.d, 0);
+      const n = t => c.movs.filter(m => m.e.tipo === t).length;
+      const f = (t, v, nota = '') => `<div class="row"><div class="grow"><div class="t">${t}</div>${nota ? `<div class="s">${nota}</div>` : ''}</div><div class="amt num ${v > 0 ? 'pos' : ''}">${signo(v)}</div></div>`;
+      return [
+        n('aporte') ? f('Aportaciones tuyas', suma('aporte'), `${n('aporte')} ${n('aporte') === 1 ? 'aportación' : 'aportaciones'}`) : '',
+        n('compra') ? f('Compras de ganado', suma('compra'), `${n('compra')} animales, con gastos de compra`) : '',
+        n('gasto') ? f('Gastos de mantenimiento', suma('gasto'), `${n('gasto')} ${n('gasto') === 1 ? 'gasto' : 'gastos'}`) : '',
+        n('venta') ? f('Ventas', suma('venta'), `${n('venta')} animales, ya sin comisiones`) : '',
+        n('retiro') ? f('Retiros', suma('retiro'), `${n('retiro')} ${n('retiro') === 1 ? 'retiro' : 'retiros'}`) : '',
+        `<div class="row tot"><div class="grow"><div class="t">Efectivo disponible</div></div><div class="amt num">${money(c.saldo)}</div></div>`
+      ].join('');
+    })()}</div>
     <div class="field-l" style="margin-top:18px">Movimientos <b>${c.movs.length}</b></div>
     <div>${c.movs.length ? [...c.movs].reverse().map(({ e, d, saldo }) => `<button class="row list-btn tap" data-ev="${esc(e.id)}">
       <span class="badge b-${esc(e.tipo)}">${ico(e.tipo)}</span>
@@ -983,17 +997,30 @@ function hojaEvento(id) {
     <div style="font-size:34px;font-weight:600;margin:10px 0 2px">${importeEv(e)}</div>
     ${e.tipo === 'gasto' && cs.length > 1 ? `<div class="help">Repartido entre: ${cs.map(esc).join(', ')}</div>` : ''}
     ${e.lote ? `<div class="help">Lote ${esc(e.lote)}</div>` : ''}
-    <div class="meta" style="margin-top:14px"><label>${ico('cal', 15)}Cambiar fecha<input type="date" value="${esc(e.fecha)}" data-mfecha></label>
+    <div class="meta" style="margin-top:14px"><label>${ico('cal', 15)}<span data-mtxt>Cambiar fecha</span><input type="date" value="${esc(e.fecha)}" data-mfecha></label>
       ${cs.length === 1 ? `<button data-ver>Ver ${esc(cs[0])}</button>` : ''}</div>
+    <button class="btn primary block" data-mok style="margin-top:12px;display:none">Guardar fecha</button>
     <div class="err" data-err></div>
     <div style="display:flex;gap:10px;margin-top:8px"><button class="btn block" data-cerrar>Cerrar</button><button class="btn block danger" data-borrar>Eliminar</button></div>`, sh => {
     let armado = false;
     sh.querySelector('[data-cerrar]').onclick = cerrarHoja;
     const ver = sh.querySelector('[data-ver]'); if (ver) ver.onclick = () => despues(() => fichaAnimal(cs[0]));
-    sh.querySelector('[data-mfecha]').onchange = ev => {
-      const f = ev.target.value; if (!f || f === e.fecha) return;
-      aplicar([{ op: 'add', ev: { ...e, id: uid(), fecha: f } }, { op: 'del', id: e.id }]);
-      cerrarHoja(); toast(`Fecha cambiada al ${fechaCorta(parse(f))}`);
+    /* En iPhone el selector avisa con cada giro de la rueda: solo se guarda al tocar "Guardar fecha", una sola vez. */
+    let nueva = '', guardada = false;
+    const mok = sh.querySelector('[data-mok]');
+    const elegir = ev => {
+      nueva = ev.target.value;
+      const cambia = nueva && nueva !== e.fecha;
+      sh.querySelector('[data-mtxt]').textContent = cambia ? `Nueva fecha: ${fechaMedia(nueva)}` : 'Cambiar fecha';
+      mok.style.display = cambia ? '' : 'none';
+    };
+    sh.querySelector('[data-mfecha]').addEventListener('input', elegir);
+    sh.querySelector('[data-mfecha]').addEventListener('change', elegir);
+    mok.onclick = () => {
+      if (guardada || !nueva || nueva === e.fecha || !db.eventos.some(x => x.id === e.id)) return;
+      guardada = true;
+      aplicar([{ op: 'add', ev: { ...e, id: uid(), fecha: nueva } }, { op: 'del', id: e.id }]);
+      cerrarHoja(); toast(`Fecha cambiada al ${fechaMedia(nueva)}`);
     };
     sh.querySelector('[data-borrar]').onclick = ev => {
       if (e.tipo === 'compra') {
