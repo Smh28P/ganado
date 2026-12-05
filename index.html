@@ -67,6 +67,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .badge svg.i{width:18px;height:18px}
 .b-compra{background:var(--blue-bg);color:var(--blue)}.b-venta{background:var(--green-bg);color:var(--green)}
 .b-gasto{background:var(--amber-bg);color:var(--amber)}.b-pesaje{background:var(--soft);color:var(--text-2)}.b-baja{background:var(--red-bg);color:var(--red)}
+.b-aporte{background:var(--green-bg);color:var(--green)}.b-retiro{background:var(--red-bg);color:var(--red)}
+.caja-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.caja-top .big{font-size:30px;font-weight:600;line-height:1.15}
+.caja-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.saldo{font-size:12px;color:var(--text-3);font-weight:400}
 .pill{font-size:12px;font-weight:500;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--text-2);white-space:nowrap}
 .pill.red{background:var(--red-bg);color:var(--red)}.pill.amber{background:var(--amber-bg);color:var(--amber)}.pill.green{background:var(--green-bg);color:var(--green)}.pill.blue{background:var(--blue-bg);color:var(--blue)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -215,7 +220,8 @@ const num = v => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? 
 const fmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const fmt0 = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
 const fmtN = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });
-const money = n => fmt.format(Math.round(n * 100) / 100);
+const fmt2 = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = n => { const r = Math.round(n * 100) / 100; return Number.isInteger(r) ? fmt.format(r) : fmt2.format(r); };
 const money0 = n => fmt0.format(Math.round(n));
 const kg = n => `${fmtN.format(n)} kg`;
 const signo = (n, f = money) => (n > 0 ? '+' : n < 0 ? '−' : '') + f(Math.abs(n));
@@ -245,6 +251,8 @@ const ICON = {
   pesaje: '<path d="M6 20h12l-1.6-9H7.6z"/><circle cx="12" cy="6" r="2.5"/><path d="M12 8.5V11"/>',
   gasto: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   baja: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  aporte: '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M12 9.5v6M9 12.5h6"/>',
+  retiro: '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M9 12.5h6"/>',
   lapiz: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'
 };
 const ico = (k, size) => `<svg class="i" viewBox="0 0 24 24"${size ? ` style="width:${size}px;height:${size}px"` : ''}>${ICON[k]}</svg>`;
@@ -314,7 +322,7 @@ function calcular() {
     const ini = a.compra ? parse(a.compra.fecha) : null;
     const fin = a.venta ? parse(a.venta.fecha) : a.baja ? parse(a.baja.fecha) : hoy;
     a.dias = ini ? Math.max(0, diffDays(ini, fin)) : 0;
-    a.kgGan = a.pesoIni && a.ult ? a.ult.peso - a.pesoIni : null;
+    a.kgGan = a.pesoIni && a.ult && !(a.venta && !num(a.venta.peso)) && a.ult.tipo !== 'compra' ? a.ult.peso - a.pesoIni : null;
     const dp = a.pesoIni && a.ult ? diffDays(ini, parse(a.ult.fecha)) : 0;
     a.gdp = dp > 0 ? a.kgGan / dp : null;
     a.costoKgProd = a.kgGan > 0 ? a.gastos / a.kgGan : null;
@@ -329,6 +337,25 @@ function calcular() {
   }
   return A;
 }
+/* efectivo: aportaciones, retiros y todo lo que entra o sale por compras, gastos y ventas */
+function efectoCaja(e) {
+  if (e.tipo === 'aporte') return e.monto;
+  if (e.tipo === 'retiro') return -e.monto;
+  if (e.tipo === 'compra') return -(e.monto + e.gastos_extra);
+  if (e.tipo === 'gasto') return -e.monto;
+  if (e.tipo === 'venta') return e.monto - e.gastos_extra;
+  return 0;
+}
+function caja() {
+  let saldo = 0, aportado = 0, retirado = 0;
+  const movs = [...db.eventos].sort(ordenEv).filter(e => efectoCaja(e) !== 0).map(e => {
+    const d = efectoCaja(e); saldo += d;
+    if (e.tipo === 'aporte') aportado += e.monto;
+    if (e.tipo === 'retiro') retirado += e.monto;
+    return { e, d, saldo };
+  });
+  return { saldo, aportado, retirado, movs };
+}
 function siguienteClave(extra = []) {
   let n = 0;
   db.animales.map(a => a.clave).concat(extra).forEach(c => { const m = /^V-?(\d+)$/i.exec(String(c).trim()); if (m) n = Math.max(n, +m[1]); });
@@ -337,8 +364,9 @@ function siguienteClave(extra = []) {
 const nombreAnimal = a => [a.clave, a.info?.arete ? `arete ${a.info.arete}` : ''].filter(Boolean).join(' · ');
 
 /* ---------- textos de eventos ---------- */
-const TIPO = { compra: 'Compra', venta: 'Venta', pesaje: 'Pesaje', gasto: 'Gasto', baja: 'Baja' };
+const TIPO = { compra: 'Compra', venta: 'Venta', pesaje: 'Pesaje', gasto: 'Gasto', baja: 'Baja', aporte: 'Aportación de efectivo', retiro: 'Retiro de efectivo' };
 function tituloEv(e) {
+  if (e.tipo === 'aporte' || e.tipo === 'retiro') return TIPO[e.tipo];
   const cs = lista(e.animales);
   if (e.tipo === 'gasto') return `${e.concepto || 'Gasto'}`;
   return `${TIPO[e.tipo] || e.tipo} · <b>${esc(cs[0] || '')}</b>`;
@@ -356,6 +384,8 @@ function detalleEv(e) {
   return p.join(' · ');
 }
 function importeEv(e) {
+  if (e.tipo === 'aporte') return `<span class="num pos">+${money(e.monto)}</span>`;
+  if (e.tipo === 'retiro') return `<span class="num">−${money(e.monto)}</span>`;
   if (e.tipo === 'pesaje') return `<span class="num">${kg(num(e.peso))}</span>`;
   if (e.tipo === 'venta') return `<span class="num pos">+${money(e.monto)}</span>`;
   if (e.tipo === 'baja') return '<span class="pill red">Baja</span>';
@@ -432,6 +462,12 @@ function vistaHato() {
       : `<div class="label" style="margin-top:4px">Aún no hay ganado</div><button class="btn primary" data-nuevo="compra" style="margin-top:12px">Registrar compra</button>`}
     </div>
   </section>
+  ${(() => { const c = caja(), total = c.saldo + valor; return `<section class="card">
+    <div class="caja-top"><div><div class="label">Efectivo disponible</div><div class="big num ${c.saldo < 0 ? 'neg' : ''}">${money(c.saldo)}</div></div>
+      <button class="btn" data-caja="ver">Movimientos</button></div>
+    <div class="help" style="margin-top:4px">Aportado ${money0(c.aportado)}${c.retirado ? ` · retirado ${money0(c.retirado)}` : ''} · efectivo + ganado = <b class="num">${money0(total)}</b></div>
+    <div class="caja-btns"><button class="btn mid" data-caja="aporte">${ico('aporte', 18)} Agregar</button><button class="btn mid" data-caja="retiro">${ico('retiro', 18)} Retirar</button></div>
+  </section>`; })()}
   <div class="tiles">
     <div class="tile"><div class="label">Kilos en pie</div><div class="v num">${kg(kgHato)}</div><div class="s">${act.length} activas</div></div>
     <div class="tile"><div class="label">Ganancia diaria</div><div class="v num">${gdpProm != null ? fmtN.format(gdpProm) + ' kg' : '—'}</div><div class="s">promedio por animal</div></div>
@@ -676,9 +712,9 @@ function hojaBaja(clave) {
 
 /* ---------- registrar (+) ---------- */
 let frm = null;
-const MODOS = [['compra', 'Compra'], ['pesaje', 'Pesaje'], ['gasto', 'Gasto'], ['venta', 'Venta']];
+const MODOS = [['compra', 'Compra'], ['pesaje', 'Pesaje'], ['gasto', 'Gasto'], ['venta', 'Venta'], ['efectivo', 'Efectivo']];
 function abrirCaptura(modo = 'compra', pre = {}) {
-  frm = { modo, fecha: iso(today()), err: '', nota: '', animal: pre.animal || '', soloUno: !!pre.animal };
+  frm = { modo, fecha: iso(today()), err: '', nota: '', animal: pre.animal || '', soloUno: !!pre.animal, mov: pre.mov || 'aporte' };
   iniciarModo();
   abrirHoja('<div id="cap"></div>', () => dibujar());
 }
@@ -689,6 +725,7 @@ function iniciarModo() {
   if (f.modo === 'pesaje') f.pesos = f.pesos || {};
   if (f.modo === 'gasto') Object.assign(f, { concepto: f.concepto || '', monto: f.monto || '', aTodos: f.animal ? false : (f.aTodos ?? true), sel: f.sel || (f.animal ? [f.animal] : []) });
   if (f.modo === 'venta') Object.assign(f, { peso: f.peso || '', porKilo: f.porKilo ?? true, precio: f.precio || '', contraparte: '', gastos: '' });
+  if (f.modo === 'efectivo') Object.assign(f, { monto: f.monto || '' });
 }
 const activos = () => Object.values(calcular()).filter(a => a.estado === 'activo' && a.compra).sort(ordenClave);
 function inp(k, v, ph, extra = '') { return `<input class="in" data-f="${k}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" ${extra}>`; }
@@ -740,11 +777,17 @@ function dibujar() {
       <div class="field-l">Comprador y gastos de venta <b>comisión, flete</b></div>
       <div class="dos">${inp('contraparte', f.contraparte, 'A quién le vendiste')}${inp('gastos', f.gastos, '$ gastos', dec)}</div>
       <div class="resumen" id="tot"></div>`;
+  } else if (f.modo === 'efectivo') {
+    const c = caja();
+    cuerpo = `<div class="seg-ctl" style="margin-top:14px"><button data-mov="aporte" class="${f.mov === 'aporte' ? 'on' : ''}">Agregar efectivo</button><button data-mov="retiro" class="${f.mov === 'retiro' ? 'on' : ''}">Retirar</button></div>
+      <div class="field-l">Monto</div><input class="in big num" data-f="monto" value="${esc(f.monto)}" placeholder="$0" ${dec} style="text-align:center">
+      <div class="help" style="margin-top:8px">${f.mov === 'aporte' ? 'Dinero tuyo que metes al negocio (por ejemplo, para comprar más animales).' : 'Dinero que sacas del negocio para otra cosa.'} Las compras, gastos y ventas ya mueven el efectivo solas; no las registres aquí.</div>
+      <div class="resumen" id="tot"></div>`;
   }
   el.innerHTML = `<div class="seg-ctl">${MODOS.map(([k, l]) => `<button data-modo="${k}" class="${f.modo === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="meta"><label>${ico('cal', 15)}${esHoy ? 'Hoy' : esc(fechaCorta(parse(f.fecha)))}<input type="date" value="${f.fecha}" data-fecha></label></div>
     ${cuerpo}
-    <input class="in" data-f="nota" value="${esc(f.nota)}" placeholder="Nota (opcional)" autocomplete="off" style="margin-top:12px">
+    <input class="in" data-f="nota" value="${esc(f.nota)}" placeholder="${f.modo === 'efectivo' && f.mov === 'retiro' ? '¿Para qué es el retiro?' : 'Nota (opcional)'}" autocomplete="off" style="margin-top:12px">
     <div class="save-bar"><div class="err" id="cap-err">${esc(f.err)}</div><button class="btn primary block" data-guardar>Guardar ${MODOS.find(m => m[0] === f.modo)[1].toLowerCase()}</button></div>`;
   totales();
 }
@@ -761,6 +804,9 @@ function totales() {
   } else if (f.modo === 'gasto') {
     const n = f.aTodos ? activos().length : f.sel.length, m = num(f.monto);
     el.innerHTML = filaT(n ? `Se reparte entre ${n} ${n === 1 ? 'animal' : 'animales'}` : 'Elige al menos un animal', n ? `${money(m / n)} c/u` : '—');
+  } else if (f.modo === 'efectivo') {
+    const c = caja(), m = num(f.monto), d = f.mov === 'aporte' ? m : -m;
+    el.innerHTML = filaT('Efectivo hoy', money(c.saldo)) + filaT('<b>Queda en</b>', `<b class="${c.saldo + d < 0 ? 'neg' : ''}">${money(c.saldo + d)}</b>`);
   } else if (f.modo === 'venta') {
     const a = f.animal ? calcular()[f.animal] : null;
     if (!a) { el.innerHTML = filaT('Elige el animal que vendiste', ''); return; }
@@ -818,8 +864,13 @@ function guardarCaptura() {
     ops.push({ op: 'add', ev: { ...base, id: uid(), tipo: 'venta', animales: f.animal, peso: peso || '', precio_kg: f.porKilo ? p : '', monto: Math.round((f.porKilo ? peso * p : p) * 100) / 100, gastos_extra: num(f.gastos), contraparte: f.contraparte.trim() } });
     ops.push(...opsEstado([f.animal], { [f.animal]: 'vendido' }));
     msg = `Venta de ${f.animal} guardada`;
+  } else if (f.modo === 'efectivo') {
+    const m = num(f.monto); if (!(m > 0)) return errorCap('Escribe el monto');
+    if (f.mov === 'retiro' && !f.nota.trim()) return errorCap('Escribe en la nota para qué es el retiro');
+    ops.push({ op: 'add', ev: { ...base, id: uid(), tipo: f.mov, animales: '', monto: m, concepto: f.mov === 'aporte' ? 'Aportación' : 'Retiro' } });
+    msg = `${f.mov === 'aporte' ? 'Aportación' : 'Retiro'} de ${money(m)} guardado`;
   }
-  LS.set('gn_modo', f.modo);
+  if (f.modo !== 'efectivo') LS.set('gn_modo', f.modo);
   aplicar(ops); cerrarHoja();
   toast(msg, { txt: 'Deshacer', fn: () => deshacer(ops) });
 }
@@ -852,6 +903,7 @@ sheetEl.addEventListener('click', e => {
   else if (d.todosG !== undefined) f.aTodos = d.todosG === '1';
   else if (d.selg !== undefined) f.sel = f.sel.includes(d.selg) ? f.sel.filter(x => x !== d.selg) : [...f.sel, d.selg];
   else if (d.ani !== undefined) f.animal = d.ani;
+  else if (d.mov !== undefined) f.mov = d.mov;
   else return;
   dibujar();
   if (d.otro !== undefined) { const ins = sheetEl.querySelectorAll('[data-rk="peso"]'); ins[ins.length - 1]?.focus(); }
@@ -871,6 +923,25 @@ sheetEl.addEventListener('input', e => {
 });
 
 /* ---------- detalle de un registro ---------- */
+function hojaCaja() {
+  const c = caja();
+  abrirHoja(`<div class="sheet-title">Efectivo</div>
+    <div class="help">Cada entrada y salida de dinero, con el saldo después de cada una.</div>
+    <div class="stats">
+      <div><div class="k">Disponible hoy</div><div class="v num ${c.saldo < 0 ? 'neg' : ''}">${money(c.saldo)}</div></div>
+      <div><div class="k">Aportado por ti</div><div class="v num">${money(c.aportado - c.retirado)}</div><div class="k">${c.retirado ? `${money0(c.aportado)} aportado − ${money0(c.retirado)} retirado` : 'sin retiros'}</div></div>
+    </div>
+    <div class="caja-btns"><button class="btn mid" data-cm="aporte">${ico('aporte', 18)} Agregar</button><button class="btn mid" data-cm="retiro">${ico('retiro', 18)} Retirar</button></div>
+    <div class="field-l" style="margin-top:18px">Movimientos <b>${c.movs.length}</b></div>
+    <div>${c.movs.length ? [...c.movs].reverse().map(({ e, d, saldo }) => `<button class="row list-btn tap" data-ev="${esc(e.id)}">
+      <span class="badge b-${esc(e.tipo)}">${ico(e.tipo)}</span>
+      <div class="grow"><div class="t">${tituloEv(e)}</div><div class="s">${esc(fechaMedia(e.fecha))}${e.nota ? ' · ' + esc(e.nota) : ''}</div></div>
+      <div class="amt num"><span class="${d > 0 ? 'pos' : ''}">${signo(d)}</span><small class="saldo">saldo ${money(saldo)}</small></div></button>`).join('')
+      : '<div class="empty">Sin movimientos de efectivo</div>'}</div>`, sh => {
+    sh.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => despues(() => abrirCaptura('efectivo', { mov: b.dataset.cm })));
+    sh.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => despues(() => hojaEvento(b.dataset.ev)));
+  });
+}
 function hojaEvento(id) {
   const e = db.eventos.find(x => x.id === id); if (!e) return;
   const cs = lista(e.animales);
@@ -1030,6 +1101,7 @@ $('#app').addEventListener('click', e => {
   if (d.fg) { filtroGanado = d.fg; return render(); }
   if (d.per) { periodoRep = d.per; return render(); }
   if (d.csv) return exportarCSV(d.csv);
+  if (d.caja) return d.caja === 'ver' ? hojaCaja() : abrirCaptura('efectivo', { mov: d.caja });
 });
 $('#app').addEventListener('change', e => { if (e.target.dataset.fb) { filtroBit[e.target.dataset.fb] = e.target.value; render(); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { render(); subir(); } });
