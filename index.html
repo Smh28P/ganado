@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ganado">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<title>Ganado</title>
+<style>
+:root{
+  --bg:oklch(97.2% .006 80);--card:oklch(100% 0 0);--soft:oklch(95% .008 80);--line:oklch(90.5% .009 80);
+  --text:oklch(22% .012 70);--text-2:oklch(47% .014 70);--text-3:oklch(62% .012 70);
+  --ink:oklch(24% .015 60);--on-ink:oklch(99% 0 0);
+  --green:oklch(56% .13 145);--amber:oklch(66% .15 65);--red:oklch(56% .19 27);--blue:oklch(58% .12 245);
+  --green-bg:oklch(95% .04 145);--amber-bg:oklch(95.5% .05 80);--red-bg:oklch(95% .03 27);--blue-bg:oklch(95% .03 245);
+  --cow:oklch(92% .012 75);--cow-line:oklch(70% .02 65);
+  --r:16px;--ease:cubic-bezier(.23,1,.32,1);--sheet-ease:cubic-bezier(.32,.72,0,1);
+  --num:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:oklch(16% .007 70);--card:oklch(20.5% .008 70);--soft:oklch(24.5% .009 70);--line:oklch(29% .009 70);
+  --text:oklch(95% .006 80);--text-2:oklch(73% .012 75);--text-3:oklch(58% .012 75);
+  --ink:oklch(94% .008 80);--on-ink:oklch(18% .008 70);
+  --green:oklch(74% .15 145);--amber:oklch(79% .14 75);--red:oklch(69% .17 25);--blue:oklch(72% .12 245);
+  --green-bg:oklch(27% .05 145);--amber-bg:oklch(28% .05 75);--red-bg:oklch(27% .06 25);--blue-bg:oklch(27% .04 245);
+  --cow:oklch(26% .012 70);--cow-line:oklch(52% .02 70);
+  color-scheme:dark;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;touch-action:manipulation;
+  font-variant-numeric:tabular-nums;min-height:100dvh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+input,select{font:inherit;color:inherit}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+.top h1{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0}
+.top .sub{font-size:14px;color:var(--text-2);margin-top:2px}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--text-2);transition:transform .12s var(--ease),background .15s}
+.icon-btn:active{transform:scale(.92);background:var(--soft)}
+.sync{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.dot.ok{background:var(--green)}.dot.wait{background:var(--amber)}.dot.err{background:var(--red)}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.label{font-size:13px;color:var(--text-2)}
+.h2{font-size:13px;font-weight:600;color:var(--text-2);margin:22px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.h2 b{font-weight:500;color:var(--text-3)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t b{font-weight:600}
+.row .s{font-size:13px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .amt{font-size:16px;font-weight:500;text-align:right;white-space:nowrap}
+.row .amt small{display:block;font-size:12px;font-weight:400;color:var(--text-2)}
+.badge{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700}
+.badge svg.i{width:18px;height:18px}
+.b-compra{background:var(--blue-bg);color:var(--blue)}.b-venta{background:var(--green-bg);color:var(--green)}
+.b-gasto{background:var(--amber-bg);color:var(--amber)}.b-pesaje{background:var(--soft);color:var(--text-2)}.b-baja{background:var(--red-bg);color:var(--red)}
+.pill{font-size:12px;font-weight:500;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--text-2);white-space:nowrap}
+.pill.red{background:var(--red-bg);color:var(--red)}.pill.amber{background:var(--amber-bg);color:var(--amber)}.pill.green{background:var(--green-bg);color:var(--green)}.pill.blue{background:var(--blue-bg);color:var(--blue)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border-radius:var(--r);padding:14px 16px}
+.tile .v{font-size:22px;font-weight:600;margin-top:2px}
+.tile .s{font-size:12px;color:var(--text-3);margin-top:1px}
+.pos{color:var(--green)}.neg{color:var(--red)}.muted{color:var(--text-2)}
+.tap{transition:transform .12s var(--ease),background .15s;border-radius:12px}
+.tap:active{transform:scale(.98)}
+.list-btn{width:100%;text-align:left;display:flex;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:11px;background:var(--soft);font-size:14px;font-weight:500;transition:transform .12s var(--ease)}
+.btn:active{transform:scale(.95)}
+.btn.primary{background:var(--ink);color:var(--on-ink)}
+.btn.block{width:100%;height:52px;border-radius:16px;font-size:17px;font-weight:600}
+.btn.mid{height:46px;border-radius:14px;font-size:15px;flex:1}
+.btn.danger{color:var(--red)}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--amber);transform-origin:left;animation:grow .7s var(--ease) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;padding:0 13px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:500;color:var(--text);display:inline-flex;align-items:center;gap:6px;transition:transform .12s var(--ease),background .15s,color .15s}
+.chip:active{transform:scale(.94)}
+.chip.on{background:var(--ink);color:var(--on-ink)}
+.chip.ghost{background:none;color:var(--text-2)}
+.seg-ctl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.seg-ctl button{height:34px;border-radius:9px;font-size:14px;font-weight:500;color:var(--text-2);transition:background .2s,color .2s}
+.seg-ctl button.on{background:var(--card);color:var(--text);box-shadow:0 1px 2px oklch(0% 0 0/.08)}
+.filters{display:flex;gap:8px;margin:12px 0 4px}
+.filters select{flex:1;min-width:0;height:36px;border-radius:11px;border:0;background:var(--soft);padding:0 10px;font-size:14px;appearance:none;-webkit-appearance:none}
+.day{font-size:13px;color:var(--text-2);display:flex;justify-content:space-between;margin:18px 4px 6px}
+.empty{color:var(--text-2);text-align:center;padding:28px 12px;font-size:15px}
+.view{animation:enter .22s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+
+/* ---- la vaca ---- */
+.cow{display:block;width:100%;max-width:330px;height:auto;margin:0 auto}
+.cow .cuerpo{fill:var(--cow)}
+.cow .contorno{fill:none;stroke:var(--cow-line);stroke-width:1.6;stroke-linejoin:round}
+.cow .sube{animation:sube 1.5s var(--ease) both}
+@keyframes sube{from{transform:translateY(150px)}}
+.cow .ola{animation:ola 3.2s linear infinite}
+.cow .ola2{animation:ola 4.6s linear infinite reverse;opacity:.35}
+@keyframes ola{to{transform:translateX(-48px)}}
+.cow .linea{stroke:var(--text);stroke-width:1.2;stroke-dasharray:4 3;opacity:.55}
+.cow .ltxt{font:600 9px -apple-system,system-ui,sans-serif;fill:var(--text-2)}
+.cow-c{text-align:center;margin-top:6px}
+.cow-c .big{font-size:36px;font-weight:600;line-height:1.1}
+.leyenda{display:flex;justify-content:center;gap:14px;margin-top:8px;font-size:12px;color:var(--text-2)}
+.leyenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ---- ficha ---- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
+.stats>div{background:var(--card);padding:10px 12px}
+.stats .v{font-size:18px;font-weight:600;margin-top:1px}
+.stats .k{font-size:12px;color:var(--text-2)}
+.desg .row{padding:8px 0}
+.desg .row .t{font-size:14px}
+.desg .row.tot .t,.desg .row.tot .amt{font-weight:700}
+.chart{width:100%;height:auto;display:block;margin-top:8px}
+.chart .ln{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar{fill:var(--green);opacity:.12}
+.chart circle{fill:var(--card);stroke:var(--green);stroke-width:2}
+.chart text{font:500 10px -apple-system,system-ui,sans-serif;fill:var(--text-2)}
+.acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in oklch,var(--bg) 86%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);
+  padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+nav.tabs .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+nav.tabs button.tb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--text-3);padding:6px 0;transition:color .15s,transform .12s var(--ease)}
+nav.tabs button.tb:active{transform:scale(.92)}
+nav.tabs button.tb.on{color:var(--text)}
+.fab{justify-self:center;width:56px;height:56px;border-radius:20px;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;
+  box-shadow:0 6px 20px oklch(0% 0 0/.18);transition:transform .15s var(--ease)}
+.fab:active{transform:scale(.9)}
+.fab svg.i{width:28px;height:28px;stroke-width:2.2}
+
+#scrim{position:fixed;inset:0;z-index:40;background:oklch(0% 0 0/.38);opacity:0;transition:opacity .4s var(--sheet-ease);pointer-events:none}
+#scrim.show{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:480px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;
+  padding:8px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:94dvh;overflow-y:auto;transform:translateY(105%);
+  transition:transform .45s var(--sheet-ease);will-change:transform;overscroll-behavior:contain}
+#sheet.show{transform:translateY(0)}
+#sheet.drag{transition:none}
+.grab{padding:6px 0 10px;touch-action:none}
+.grab i{display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 2px}
+.meta label,.meta button{position:relative;height:32px;padding:0 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:500;color:var(--text-2);display:inline-flex;align-items:center;gap:6px;overflow:hidden}
+.meta input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.field-l{font-size:13px;color:var(--text-2);margin:14px 2px 6px;display:flex;justify-content:space-between;align-items:baseline}
+.field-l b{font-weight:500;color:var(--text-3)}
+.in{width:100%;height:46px;border-radius:12px;border:0;background:var(--soft);padding:0 14px;font-size:16px;min-width:0}
+.in::placeholder{color:var(--text-3)}
+.in.big{height:58px;font-size:26px;font-weight:600;font-family:var(--num)}
+.in:focus{outline:2px solid color-mix(in oklch,var(--ink) 35%,transparent);outline-offset:0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lote-row{display:grid;grid-template-columns:88px 1fr 1fr 32px;gap:6px;margin-bottom:6px;align-items:center}
+.lote-row .in{height:42px;padding:0 10px}
+.lote-row .x{width:32px;height:32px;border-radius:10px;color:var(--text-3);display:grid;place-items:center}
+.lote-row .x:active{background:var(--soft)}
+.lote-row .sub{grid-column:2/4;font-size:12px;color:var(--text-3);margin:-2px 2px 2px}
+.pes-row{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pes-row:first-child{border-top:0}
+.pes-row .in{height:42px;text-align:right}
+.pes-row .s{font-size:12px;color:var(--text-2)}
+.resumen{background:var(--soft);border-radius:14px;padding:4px 14px;margin-top:16px}
+.resumen .row{padding:8px 0;border-color:color-mix(in oklch,var(--line) 70%,var(--soft))}
+.resumen .row .t{font-size:14px}
+.err{color:var(--red);font-size:14px;text-align:center;min-height:20px;margin:10px 0 6px}
+.save-bar{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card);padding:4px 0 calc(env(safe-area-inset-bottom) + 16px);margin-bottom:calc(-16px - env(safe-area-inset-bottom))}
+.shake{animation:shake .32s var(--ease)}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.form label{display:block;font-size:13px;color:var(--text-2);margin:14px 2px 6px}
+.sheet-title{font-size:22px;font-weight:700;margin:4px 0 2px;display:flex;align-items:center;gap:10px}
+.help{font-size:13px;color:var(--text-2);line-height:1.5}
+.gbar{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;border-top:1px solid var(--line)}
+.gbar:first-child{border-top:0}
+.gbar .bar{grid-column:1/3;margin-top:4px}
+
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);z-index:60;transform:translate(-50%,-140%);
+  background:var(--ink);color:var(--on-ink);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:14px;
+  font-size:15px;font-weight:500;box-shadow:0 10px 30px oklch(0% 0 0/.2);transition:transform .4s var(--sheet-ease);white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+#toast button{height:32px;padding:0 12px;border-radius:9px;background:color-mix(in oklch,var(--on-ink) 18%,transparent);font-size:14px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs"><div class="in">
+  <button class="tb" data-tab="hato"><svg class="i" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>Hato</button>
+  <button class="tb" data-tab="ganado"><svg class="i" viewBox="0 0 24 24"><path d="M5 6c0-1.5 1-3 3-3M19 6c0-1.5-1-3-3-3"/><path d="M6 8h12l-1.5 7a4.5 4.5 0 0 1-9 0z"/><path d="M9.5 15.5h5M3 8h3M18 8h3"/></svg>Ganado</button>
+  <button class="fab" id="fab" aria-label="Registrar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tb" data-tab="bitacora"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5 2.5 2.5 0 0 0 6.5 24"/><path d="M8 7h8M8 11h6"/></svg>Bitácora</button>
+  <button class="tb" data-tab="reportes"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg>Reportes</button>
+</div></nav>
+<div id="scrim"></div>
+<section id="sheet" role="dialog" aria-modal="true"></section>
+<div id="toast" role="status"></div>
+
+<script>
+/* ---------- utilidades ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/[$,\s]/g, '')); return isFinite(n) ? n : 0; };
+const fmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const fmt0 = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+const fmtN = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 });
+const money = n => fmt.format(Math.round(n * 100) / 100);
+const money0 = n => fmt0.format(Math.round(n));
+const kg = n => `${fmtN.format(n)} kg`;
+const signo = (n, f = money) => (n > 0 ? '+' : n < 0 ? '−' : '') + f(Math.abs(n));
+const pct = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(Math.round(n * 1000) / 10)}%`;
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = String(s || '').slice(0, 10).split('-').map(Number); return new Date(y || 1970, (m || 1) - 1, d || 1); };
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const diffDays = (a, b) => Math.round((b - a) / 864e5);
+const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const fechaCorta = d => `${DIA[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()].slice(0, 3)}`;
+const fechaMedia = s => { const d = parse(s); return `${d.getDate()} ${MES[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const ahora = () => new Date().toISOString();
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const ICON = {
+  gear: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  compra: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  venta: '<path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 3h14"/>',
+  pesaje: '<path d="M6 20h12l-1.6-9H7.6z"/><circle cx="12" cy="6" r="2.5"/><path d="M12 8.5V11"/>',
+  gasto: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  baja: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  lapiz: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'
+};
+const ico = (k, size) => `<svg class="i" viewBox="0 0 24 24"${size ? ` style="width:${size}px;height:${size}px"` : ''}>${ICON[k]}</svg>`;
+const lista = s => String(s ?? '').split(',').map(x => x.trim()).filter(Boolean);
+
+/* ---------- datos ---------- */
+const CONCEPTOS = ['Alimento / concentrado', 'Pastura / renta de potrero', 'Sal y minerales', 'Medicinas y vacunas', 'Veterinario', 'Mano de obra', 'Flete', 'Otros'];
+const semilla = () => ({ animales: [], eventos: [], conceptos: CONCEPTOS.map((nombre, i) => ({ nombre, orden: i + 1 })) });
+function normalizar(d) {
+  d = d || {};
+  const arr = x => Array.isArray(x) ? x : [];
+  const vacio = v => v === '' || v === null || v === undefined;
+  return {
+    animales: arr(d.animales).filter(a => a.clave).map(a => ({ ...a, clave: String(a.clave).trim() })),
+    eventos: arr(d.eventos).filter(e => e.id).map(e => ({
+      ...e, id: String(e.id), fecha: String(e.fecha).slice(0, 10), tipo: String(e.tipo || '').toLowerCase(),
+      animales: lista(e.animales).join(','), peso: vacio(e.peso) ? '' : num(e.peso), precio_kg: vacio(e.precio_kg) ? '' : num(e.precio_kg),
+      monto: num(e.monto), gastos_extra: num(e.gastos_extra), creado: String(e.creado || '')
+    })),
+    conceptos: arr(d.conceptos).filter(c => c.nombre)
+  };
+}
+
+/* ---------- estado ---------- */
+let cfg = LS.get('gn_cfg', { url: '', pin: '', precio: 0 });
+let db = normalizar(LS.get('gn_db', null) || semilla());
+let queue = LS.get('gn_queue', []);
+let sync = { estado: cfg.url ? 'wait' : 'local', msg: '' };
+let tab = LS.get('gn_tab', 'hato');
+let filtroGanado = 'activo', filtroBit = { tipo: '', animal: '' }, periodoRep = String(today().getFullYear());
+let primerDibujo = true;
+const guardar = () => { LS.set('gn_db', db); LS.set('gn_queue', queue); LS.set('gn_cfg', cfg); };
+const animal = c => db.animales.find(a => a.clave === c);
+const conceptos = () => {
+  const l = db.conceptos.slice().sort((a, b) => num(a.orden) - num(b.orden)).map(c => String(c.nombre));
+  return l.length ? l : CONCEPTOS;
+};
+const ordenEv = (a, b) => (a.fecha + a.creado).localeCompare(b.fecha + b.creado);
+const ordenClave = (a, b) => a.clave.localeCompare(b.clave, 'es', { numeric: true });
+
+/* ---------- cálculos por animal ---------- */
+function calcular() {
+  const A = {};
+  const base = c => A[c] ||= { clave: c, compra: null, venta: null, baja: null, pesos: [], gastos: 0, eventos: [] };
+  db.animales.forEach(a => base(a.clave));
+  for (const ev of [...db.eventos].sort(ordenEv)) {
+    const cs = lista(ev.animales);
+    if (!cs.length) continue;
+    if (ev.tipo === 'gasto') { const parte = ev.monto / cs.length; cs.forEach(c => { const a = base(c); a.gastos += parte; a.eventos.push(ev); }); continue; }
+    const a = base(cs[0]); a.eventos.push(ev);
+    if (ev.tipo === 'compra') a.compra = ev;
+    if (ev.tipo === 'venta') a.venta = ev;
+    if (ev.tipo === 'baja') a.baja = ev;
+    if (['compra', 'pesaje', 'venta'].includes(ev.tipo) && num(ev.peso) > 0) a.pesos.push({ fecha: ev.fecha, peso: num(ev.peso), tipo: ev.tipo });
+  }
+  const hoy = today(), precio = num(cfg.precio);
+  for (const a of Object.values(A)) {
+    const info = animal(a.clave) || {};
+    a.info = info;
+    a.estado = a.venta ? 'vendido' : a.baja ? 'baja' : 'activo';
+    a.costoCompra = a.compra ? a.compra.monto : 0;
+    a.gCompra = a.compra ? a.compra.gastos_extra : 0;
+    a.gVenta = a.venta ? a.venta.gastos_extra : 0;
+    a.costo = a.costoCompra + a.gCompra + a.gastos + a.gVenta;
+    a.pesoIni = a.compra && num(a.compra.peso) > 0 ? num(a.compra.peso) : null;
+    a.ult = a.pesos.length ? a.pesos[a.pesos.length - 1] : null;
+    const ini = a.compra ? parse(a.compra.fecha) : null;
+    const fin = a.venta ? parse(a.venta.fecha) : a.baja ? parse(a.baja.fecha) : hoy;
+    a.dias = ini ? Math.max(0, diffDays(ini, fin)) : 0;
+    a.kgGan = a.pesoIni && a.ult ? a.ult.peso - a.pesoIni : null;
+    const dp = a.pesoIni && a.ult ? diffDays(ini, parse(a.ult.fecha)) : 0;
+    a.gdp = dp > 0 ? a.kgGan / dp : null;
+    a.costoKgProd = a.kgGan > 0 ? a.gastos / a.kgGan : null;
+    a.equilibrio = a.ult ? (a.costo - a.gVenta) / a.ult.peso : null;
+    a.sinPesar = a.estado === 'activo' && a.ult ? diffDays(parse(a.ult.fecha), hoy) : null;
+    const pk = precio || (a.compra ? num(a.compra.precio_kg) : 0);
+    a.valor = a.estado !== 'activo' ? 0 : a.ult && pk ? a.ult.peso * pk : a.costoCompra;
+    a.ingreso = a.venta ? a.venta.monto : 0;
+    a.utilidad = a.venta ? a.ingreso - a.costo : a.baja ? -a.costo : a.valor - a.costo;
+    a.rend = a.costo > 0 ? a.utilidad / a.costo : null;
+    a.cierre = a.venta ? a.venta.fecha : a.baja ? a.baja.fecha : '';
+  }
+  return A;
+}
+function siguienteClave(extra = []) {
+  let n = 0;
+  db.animales.map(a => a.clave).concat(extra).forEach(c => { const m = /^V-?(\d+)$/i.exec(String(c).trim()); if (m) n = Math.max(n, +m[1]); });
+  return `V-${String(n + 1).padStart(3, '0')}`;
+}
+const nombreAnimal = a => [a.clave, a.info?.arete ? `arete ${a.info.arete}` : ''].filter(Boolean).join(' · ');
+
+/* ---------- textos de eventos ---------- */
+const TIPO = { compra: 'Compra', venta: 'Venta', pesaje: 'Pesaje', gasto: 'Gasto', baja: 'Baja' };
+function tituloEv(e) {
+  const cs = lista(e.animales);
+  if (e.tipo === 'gasto') return `${e.concepto || 'Gasto'}`;
+  return `${TIPO[e.tipo] || e.tipo} · <b>${esc(cs[0] || '')}</b>`;
+}
+function detalleEv(e) {
+  const p = [], cs = lista(e.animales);
+  if (e.tipo === 'gasto') p.push(cs.length === 1 ? cs[0] : `${cs.length} animales · ${money(e.monto / cs.length)} c/u`);
+  if (e.tipo === 'compra' || e.tipo === 'venta') {
+    if (num(e.precio_kg) && num(e.peso)) p.push(`${kg(num(e.peso))} × ${money(num(e.precio_kg))}/kg`);
+    else { if (num(e.peso)) p.push(kg(num(e.peso))); p.push('por cabeza'); }
+    if (e.contraparte) p.push(e.contraparte);
+    if (e.gastos_extra) p.push(`gastos ${money(e.gastos_extra)}`);
+  }
+  if (e.nota) p.push(e.nota);
+  return p.join(' · ');
+}
+function importeEv(e) {
+  if (e.tipo === 'pesaje') return `<span class="num">${kg(num(e.peso))}</span>`;
+  if (e.tipo === 'venta') return `<span class="num pos">+${money(e.monto)}</span>`;
+  if (e.tipo === 'baja') return '<span class="pill red">Baja</span>';
+  return `<span class="num">−${money(e.monto + (e.tipo === 'compra' ? e.gastos_extra : 0))}</span>`;
+}
+const pendientes = () => new Set(queue.filter(o => o.op === 'add').map(o => o.ev.id));
+function filaEv(e, pend) {
+  return `<button class="row list-btn tap" data-ev="${esc(e.id)}">
+    <span class="badge b-${esc(e.tipo)}">${ico(e.tipo in TIPO ? e.tipo : 'gasto')}</span>
+    <div class="grow"><div class="t">${tituloEv(e)}</div><div class="s">${esc(detalleEv(e))}</div></div>
+    ${pend.has(e.id) ? `<span class="muted" title="Por sincronizar">${ico('clock', 16)}</span>` : ''}
+    <div class="amt">${importeEv(e)}</div></button>`;
+}
+
+/* ---------- la vaca ---------- */
+const VACA = 'M46 46C72 35 118 39 150 35C158 34 164 32 170 30C176 29 182 30 186 33C194 42 202 54 207 64C209 71 204 76 197 76C190 76 183 72 178 68C172 78 164 88 157 95L154 104L157 140L144 140L142 112L137 112L137 140L125 140L126 112C112 116 94 116 81 112L81 140L69 140L66 117L60 140L48 140L47 111C41 96 40 70 46 46Z';
+const COLA = 'M45 51C38 66 36 84 36 100L31 113Q36 119 41 113L39 100C39 85 41 68 48 54Z';
+const CUERNO = 'M176 31C175 24 178 18 184 15C182 20 182 25 183 32Z';
+const OREJA = 'M173 33C166 27 159 24 153 25C157 31 164 36 173 38Z';
+const PARTES = [VACA, COLA, CUERNO, OREJA];
+function svgVaca(frac, color, linea) {
+  const top = 12, bot = 141, y = bot - Math.max(0, Math.min(1, frac)) * (bot - top);
+  let ola = 'M-60 0', ola2 = 'M-60 2';
+  for (let x = -60; x < 300; x += 48) { ola += ` q12 -4 24 0 t24 0`; ola2 += ` q12 3 24 0 t24 0`; }
+  ola += ' V170 H-60Z'; ola2 += ' V170 H-60Z';
+  const yl = linea != null ? bot - linea * (bot - top) : null;
+  return `<svg class="cow" viewBox="20 6 196 140" role="img" aria-label="Silueta de vaca llena al ${Math.round(frac * 100)}%">
+    <defs><clipPath id="vaca-clip">${PARTES.map(d => `<path d="${d}"/>`).join('')}</clipPath></defs>
+    ${PARTES.map(d => `<path class="cuerpo" d="${d}"/>`).join('')}
+    ${frac > 0 ? `<g clip-path="url(#vaca-clip)"><g transform="translate(0 ${y.toFixed(1)})"><g class="${primerDibujo ? 'sube' : ''}">
+      <path class="ola2" d="${ola2}" fill="${color}"/><path class="ola" d="${ola}" fill="${color}" opacity=".85"/></g></g></g>` : ''}
+    ${PARTES.map(d => `<path class="contorno" d="${d}"/>`).join('')}
+    <circle cx="191" cy="45" r="2.2" fill="var(--cow-line)"/>
+    ${yl != null ? `<line class="linea" x1="24" x2="212" y1="${yl.toFixed(1)}" y2="${yl.toFixed(1)}"/><text class="ltxt" x="24" y="${(yl - 4).toFixed(1)}">Invertido</text>` : ''}
+  </svg>`;
+}
+
+/* ---------- vistas ---------- */
+function cabecera(titulo, sub) {
+  const s = { local: ['', 'Solo en este iPhone'], ok: ['ok', 'Sincronizado'], wait: ['wait', queue.length ? `${queue.length} por subir` : 'Sincronizando'], err: ['err', 'Sin conexión'] }[sync.estado];
+  return `<header class="top"><div><h1>${titulo}</h1><div class="sub">${sub}</div></div>
+    <div style="display:flex;align-items:center;gap:6px"><span class="sync"><span class="dot ${s[0]}"></span>${s[1]}</span>
+    <button class="icon-btn" data-act="ajustes" aria-label="Ajustes">${ico('gear')}</button></div></header>`;
+}
+
+function vistaHato() {
+  const A = calcular(), todos = Object.values(A);
+  const act = todos.filter(a => a.estado === 'activo' && a.compra);
+  const invertido = act.reduce((s, a) => s + a.costo, 0);
+  const valor = act.reduce((s, a) => s + a.valor, 0);
+  const pot = valor - invertido;
+  const ratio = invertido > 0 ? valor / invertido : 0;
+  const LINEA = 0.72;
+  const frac = act.length ? Math.min(1, ratio * LINEA) : 0;
+  const color = ratio >= 1 ? 'var(--green)' : 'var(--amber)';
+  const anio = String(today().getFullYear());
+  const cerrados = todos.filter(a => a.cierre && a.cierre.startsWith(anio));
+  const realizada = cerrados.reduce((s, a) => s + a.utilidad, 0);
+  const gdps = act.filter(a => a.gdp != null);
+  const gdpProm = gdps.length ? gdps.reduce((s, a) => s + a.gdp, 0) / gdps.length : null;
+  const kgHato = act.reduce((s, a) => s + (a.ult ? a.ult.peso : 0), 0);
+  const avisos = act.filter(a => a.sinPesar != null && a.sinPesar >= 45).sort((a, b) => b.sinPesar - a.sinPesar);
+  const recientes = [...db.eventos].sort((a, b) => ordenEv(b, a)).slice(0, 5);
+  const pend = pendientes();
+  return cabecera('Mi hato', fechaCorta(today())) + `
+  <section class="card" style="padding-top:20px">
+    ${svgVaca(frac, color, act.length ? LINEA : null)}
+    <div class="cow-c">${act.length ? `
+      <div class="label">Valor estimado de ${act.length} ${act.length === 1 ? 'cabeza' : 'cabezas'}</div>
+      <div class="big num">${money0(valor)}</div>
+      <div class="label">Invertido ${money0(invertido)} · <span class="${pot >= 0 ? 'pos' : 'neg'}">${signo(pot, money0)} (${pct(ratio - 1)})</span></div>
+      ${num(cfg.precio) ? `<div class="help" style="margin-top:6px">Con precio de mercado de ${money(num(cfg.precio))}/kg</div>`
+        : `<button class="help" data-act="ajustes" style="margin-top:6px;text-decoration:underline">Calculado con el precio de compra · pon el precio de mercado</button>`}`
+      : `<div class="label" style="margin-top:4px">Aún no hay ganado</div><button class="btn primary" data-nuevo="compra" style="margin-top:12px">Registrar compra</button>`}
+    </div>
+  </section>
+  <div class="tiles">
+    <div class="tile"><div class="label">Kilos en pie</div><div class="v num">${kg(kgHato)}</div><div class="s">${act.length} activas</div></div>
+    <div class="tile"><div class="label">Ganancia diaria</div><div class="v num">${gdpProm != null ? fmtN.format(gdpProm) + ' kg' : '—'}</div><div class="s">promedio por animal</div></div>
+    <div class="tile"><div class="label">Utilidad ${anio}</div><div class="v num ${realizada >= 0 ? 'pos' : 'neg'}">${cerrados.length ? signo(realizada, money0) : '—'}</div><div class="s">${(() => { const v = cerrados.filter(a => a.venta).length, b = cerrados.length - v; return [`${v} ${v === 1 ? 'venta' : 'ventas'}`, b ? `${b} ${b === 1 ? 'baja' : 'bajas'}` : ''].filter(Boolean).join(' · '); })()}</div></div>
+    <div class="tile"><div class="label">Gasto por cabeza</div><div class="v num">${act.length ? money0(act.reduce((s, a) => s + a.gastos, 0) / act.length) : '—'}</div><div class="s">mantenimiento acumulado</div></div>
+  </div>
+  ${avisos.length ? `<div class="h2">Por pesar</div><section class="card" style="padding:4px 16px">${avisos.slice(0, 5).map(a => `
+    <button class="row list-btn tap" data-pesar="${esc(a.clave)}"><div class="grow"><div class="t"><b>${esc(a.clave)}</b></div><div class="s">Último peso ${kg(a.ult.peso)} el ${fechaMedia(a.ult.fecha)}</div></div>
+    <span class="pill amber">${a.sinPesar} días</span></button>`).join('')}</section>` : ''}
+  <div class="h2">Últimos registros ${db.eventos.length ? '<button data-tab-go="bitacora" style="font-weight:500;color:var(--text-3)">Ver todo</button>' : ''}</div>
+  <section class="card" style="padding:4px 16px">${recientes.length ? recientes.map(e => filaEv(e, pend)).join('') : '<div class="empty">Registra tu primera compra con el botón +</div>'}</section>`;
+}
+
+function vistaGanado() {
+  const A = calcular();
+  const todos = Object.values(A).sort(ordenClave);
+  const n = { activo: 0, vendido: 0, baja: 0 };
+  todos.forEach(a => n[a.estado]++);
+  const ls = todos.filter(a => filtroGanado === 'todos' || a.estado === filtroGanado || (filtroGanado === 'vendido' && a.estado === 'baja'));
+  return cabecera('Ganado', `${n.activo} activas · ${n.vendido} vendidas${n.baja ? ` · ${n.baja} bajas` : ''}`) + `
+  <div class="seg-ctl" style="margin-bottom:12px">${[['activo', 'Activas'], ['vendido', 'Vendidas'], ['todos', 'Todas']].map(([k, l]) => `<button data-fg="${k}" class="${filtroGanado === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <section class="card" style="padding:4px 16px">${ls.length ? ls.map(a => {
+    const sub = [a.info.raza, a.info.sexo, a.compra ? `desde ${fechaMedia(a.compra.fecha)}` : 'sin compra'].filter(Boolean).join(' · ');
+    let der;
+    if (a.estado === 'activo') der = `<div class="amt num">${a.ult ? kg(a.ult.peso) : '—'}<small>${a.gdp != null ? `${a.gdp >= 0 ? '+' : ''}${fmtN.format(a.gdp)} kg/día` : 'solo peso de compra'}</small></div>`;
+    else der = `<div class="amt num ${a.utilidad >= 0 ? 'pos' : 'neg'}">${signo(a.utilidad, money0)}<small>${a.estado === 'baja' ? 'baja' : 'vendida ' + fechaMedia(a.cierre)}</small></div>`;
+    return `<button class="row list-btn tap" data-animal="${esc(a.clave)}"><div class="grow"><div class="t"><b>${esc(a.clave)}</b>${a.info.arete ? ` <span class="muted">· ${esc(a.info.arete)}</span>` : ''}</div><div class="s">${esc(sub)}</div></div>
+      ${a.sinPesar >= 45 ? '<span class="pill amber">Pesar</span>' : ''}${der}</button>`;
+  }).join('') : `<div class="empty">${filtroGanado === 'activo' ? 'No hay animales activos. Registra una compra con el botón +' : 'Nada por aquí todavía'}</div>`}</section>`;
+}
+
+function vistaBitacora() {
+  const evs = db.eventos.filter(e => (!filtroBit.tipo || e.tipo === filtroBit.tipo) && (!filtroBit.animal || lista(e.animales).includes(filtroBit.animal)))
+    .sort((a, b) => ordenEv(b, a));
+  const grupos = {};
+  evs.forEach(e => (grupos[e.fecha] ||= []).push(e));
+  const pend = pendientes();
+  const claves = db.animales.map(a => a.clave).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+  return cabecera('Bitácora', `${db.eventos.length} registros`) + `
+  <div class="filters">
+    <select data-fb="tipo"><option value="">Todos los tipos</option>${Object.entries(TIPO).map(([k, l]) => `<option value="${k}" ${filtroBit.tipo === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <select data-fb="animal"><option value="">Todos los animales</option>${claves.map(c => `<option ${filtroBit.animal === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+  </div>
+  ${Object.keys(grupos).length ? Object.entries(grupos).map(([f, arr]) => `<div class="day"><span>${fechaCorta(parse(f))} ${parse(f).getFullYear() !== today().getFullYear() ? parse(f).getFullYear() : ''}</span></div>
+    <section class="card" style="padding:4px 16px;margin:0">${arr.map(e => filaEv(e, pend)).join('')}</section>`).join('')
+    : '<div class="empty">No hay registros</div>'}`;
+}
+
+function vistaReportes() {
+  const A = calcular(), todos = Object.values(A);
+  const anios = [...new Set(db.eventos.map(e => e.fecha.slice(0, 4)))].sort().reverse();
+  if (!anios.includes(String(today().getFullYear()))) anios.unshift(String(today().getFullYear()));
+  const en = f => periodoRep === 'todo' || String(f).startsWith(periodoRep);
+  const cerrados = todos.filter(a => a.cierre && en(a.cierre)).sort((a, b) => b.cierre.localeCompare(a.cierre));
+  const vendidos = cerrados.filter(a => a.venta);
+  const ingresos = cerrados.reduce((s, a) => s + a.ingreso, 0), costos = cerrados.reduce((s, a) => s + a.costo, 0), util = ingresos - costos;
+  const diasProm = cerrados.length ? cerrados.reduce((s, a) => s + a.dias, 0) / cerrados.length : 0;
+  const g = vendidos.filter(a => a.gdp != null), gdp = g.length ? g.reduce((s, a) => s + a.gdp, 0) / g.length : null;
+  const evs = db.eventos.filter(e => en(e.fecha));
+  const compras = evs.filter(e => e.tipo === 'compra'), ventas = evs.filter(e => e.tipo === 'venta');
+  const kgC = compras.reduce((s, e) => s + num(e.peso), 0), mC = compras.reduce((s, e) => s + e.monto, 0);
+  const kgV = ventas.reduce((s, e) => s + num(e.peso), 0), mV = ventas.reduce((s, e) => s + e.monto, 0);
+  const porKg = l => { const c = l.filter(e => num(e.precio_kg) && num(e.peso)); const k = c.reduce((s, e) => s + num(e.peso), 0); return k ? c.reduce((s, e) => s + e.monto, 0) / k : null; };
+  const pC = porKg(compras), pV = porKg(ventas);
+  const porConcepto = {};
+  evs.filter(e => e.tipo === 'gasto').forEach(e => porConcepto[e.concepto || 'Otros'] = (porConcepto[e.concepto || 'Otros'] || 0) + e.monto);
+  const gExtra = compras.reduce((s, e) => s + e.gastos_extra, 0) + ventas.reduce((s, e) => s + e.gastos_extra, 0);
+  if (gExtra) porConcepto['Fletes y comisiones de compra/venta'] = gExtra;
+  const filasG = Object.entries(porConcepto).sort((a, b) => b[1] - a[1]);
+  const totG = filasG.reduce((s, f) => s + f[1], 0), maxG = filasG.length ? filasG[0][1] : 1;
+  return cabecera('Reportes', periodoRep === 'todo' ? 'Todo el historial' : `Año ${periodoRep}`) + `
+  <div class="chips" style="margin-bottom:12px">${anios.map(y => `<button class="chip ${periodoRep === y ? 'on' : ''}" data-per="${y}">${y}</button>`).join('')}<button class="chip ${periodoRep === 'todo' ? 'on' : ''}" data-per="todo">Todo</button></div>
+  <section class="card">
+    <div class="label">Utilidad de lo vendido</div>
+    <div class="num ${util >= 0 ? 'pos' : 'neg'}" style="font-size:34px;font-weight:600;line-height:1.15">${cerrados.length ? signo(util, money0) : '—'}</div>
+    <div class="label">${cerrados.length ? `${vendidos.length} ${vendidos.length === 1 ? 'venta' : 'ventas'}${cerrados.length > vendidos.length ? ` y ${cerrados.length - vendidos.length} baja(s)` : ''} · rendimiento ${costos ? pct(util / costos) : '—'}` : 'Sin ventas en este periodo'}</div>
+    ${cerrados.length ? `<div class="stats">
+      <div><div class="k">Ingresos por venta</div><div class="v num">${money0(ingresos)}</div></div>
+      <div><div class="k">Costo total</div><div class="v num">${money0(costos)}</div></div>
+      <div><div class="k">Días promedio</div><div class="v num">${Math.round(diasProm)}</div></div>
+      <div><div class="k">Ganancia diaria prom.</div><div class="v num">${gdp != null ? fmtN.format(gdp) + ' kg' : '—'}</div></div></div>` : ''}
+  </section>
+  ${cerrados.length ? `<div class="h2">Por animal</div><section class="card" style="padding:4px 16px">${cerrados.map(a => `
+    <button class="row list-btn tap" data-animal="${esc(a.clave)}"><div class="grow"><div class="t"><b>${esc(a.clave)}</b></div>
+      <div class="s">${a.estado === 'baja' ? 'Baja' : `${a.pesoIni ? kg(a.pesoIni) + ' → ' : ''}${a.venta && num(a.venta.peso) ? kg(num(a.venta.peso)) : ''}`} · ${a.dias} días</div></div>
+      <div class="amt num ${a.utilidad >= 0 ? 'pos' : 'neg'}">${signo(a.utilidad, money0)}<small>${a.rend != null ? pct(a.rend) : ''}</small></div></button>`).join('')}</section>` : ''}
+  <div class="h2">Compras y ventas</div>
+  <section class="card"><div class="stats" style="margin-top:0">
+    <div><div class="k">Compras · ${compras.length} cab.</div><div class="v num">${money0(mC)}</div><div class="k">${kg(kgC)}${pC ? ` · ${money(pC)}/kg` : ''}</div></div>
+    <div><div class="k">Ventas · ${ventas.length} cab.</div><div class="v num">${money0(mV)}</div><div class="k">${kg(kgV)}${pV ? ` · ${money(pV)}/kg` : ''}</div></div>
+  </div></section>
+  <div class="h2">Gastos <b class="num">${money0(totG)}</b></div>
+  <section class="card" style="padding:6px 16px">${filasG.length ? filasG.map(([c, v]) => `<div class="gbar"><div class="t" style="font-size:14px">${esc(c)}</div><div class="num" style="font-size:14px;font-weight:500">${money0(v)}</div>
+    <div class="bar"><i style="width:${(v / maxG * 100).toFixed(1)}%"></i></div></div>`).join('') : '<div class="empty" style="padding:12px">Sin gastos en este periodo</div>'}</section>
+  <div style="display:flex;gap:10px;margin-top:16px"><button class="btn mid" data-csv="eventos">Exportar bitácora</button><button class="btn mid" data-csv="animales">Exportar por animal</button></div>`;
+}
+
+function render() {
+  const v = { hato: vistaHato, ganado: vistaGanado, bitacora: vistaBitacora, reportes: vistaReportes }[tab] || vistaHato;
+  $('#app').innerHTML = `<div class="view">${v()}</div>`;
+  primerDibujo = false;
+  document.querySelectorAll('nav .tb').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+}
+function irA(t) { if (t === tab) return; tab = t; LS.set('gn_tab', t); window.scrollTo(0, 0); if (t === 'hato') primerDibujo = true; render(); }
+
+/* ---------- hoja inferior ---------- */
+let hojaVez = 0, abierta = false;
+function abrirHoja(html, onMount) {
+  const sh = $('#sheet'), vez = ++hojaVez;
+  abierta = true;
+  sh.innerHTML = `<div class="grab"><i></i></div><div class="body">${html}</div>`;
+  sh.scrollTop = 0;
+  onMount && onMount(sh);
+  requestAnimationFrame(() => { if (vez === hojaVez && abierta) { $('#scrim').classList.add('show'); sh.classList.add('show'); } });
+}
+function cerrarHoja() {
+  abierta = false; hojaVez++; frm = null;
+  $('#sheet').classList.remove('show'); $('#sheet').style.transform = ''; $('#scrim').classList.remove('show');
+}
+const despues = fn => { cerrarHoja(); setTimeout(fn, 200); };
+$('#scrim').addEventListener('click', cerrarHoja);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && abierta) cerrarHoja(); });
+(() => {
+  const sh = $('#sheet'); let y0 = 0, t0 = 0, dy = 0, on = false;
+  sh.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.grab')) return;
+    on = true; y0 = e.clientY; t0 = performance.now(); dy = 0; sh.classList.add('drag'); sh.setPointerCapture(e.pointerId);
+  });
+  sh.addEventListener('pointermove', e => { if (!on) return; dy = e.clientY - y0; sh.style.transform = `translateY(${dy > 0 ? dy : dy * 0.15}px)`; });
+  const fin = () => {
+    if (!on) return; on = false; sh.classList.remove('drag');
+    const vel = dy / Math.max(1, performance.now() - t0);
+    if (dy > 110 || vel > 0.55) cerrarHoja(); else sh.style.transform = '';
+  };
+  sh.addEventListener('pointerup', fin); sh.addEventListener('pointercancel', fin);
+})();
+
+let toastT;
+function toast(msg, accion) {
+  const el = $('#toast');
+  el.innerHTML = `<span>${esc(msg)}</span>${accion ? `<button>${esc(accion.txt)}</button>` : ''}`;
+  if (accion) el.querySelector('button').onclick = () => { el.classList.remove('show'); accion.fn(); };
+  el.classList.add('show'); clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+/* ---------- ficha del animal ---------- */
+function grafica(pesos) {
+  if (pesos.length < 2) return '';
+  const W = 320, H = 120, P = { l: 8, r: 8, t: 18, b: 20 };
+  const x0 = parse(pesos[0].fecha), x1 = parse(pesos[pesos.length - 1].fecha), dx = Math.max(1, diffDays(x0, x1));
+  const ys = pesos.map(p => p.peso), lo = Math.min(...ys), hi = Math.max(...ys), dy = Math.max(1, hi - lo);
+  const pt = p => [P.l + diffDays(x0, parse(p.fecha)) / dx * (W - P.l - P.r), P.t + (1 - (p.peso - lo) / dy) * (H - P.t - P.b)];
+  const pts = pesos.map(pt);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
+  const area = `${d}L${pts[pts.length - 1][0].toFixed(1)} ${H - P.b}L${pts[0][0].toFixed(1)} ${H - P.b}Z`;
+  const ult = pts[pts.length - 1];
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" aria-label="Gráfica de peso">
+    <path class="ar" d="${area}"/><path class="ln" d="${d}"/>${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2"/>`).join('')}
+    <text x="${pts[0][0] + 2}" y="${pts[0][1] - 8}">${fmtN.format(pesos[0].peso)}</text>
+    <text x="${ult[0] - 2}" y="${ult[1] - 8}" text-anchor="end">${fmtN.format(pesos[pesos.length - 1].peso)} kg</text>
+    <text x="${P.l}" y="${H - 4}">${fechaMedia(pesos[0].fecha)}</text>
+    <text x="${W - P.r}" y="${H - 4}" text-anchor="end">${fechaMedia(pesos[pesos.length - 1].fecha)}</text></svg>`;
+}
+function fichaAnimal(clave) {
+  const a = calcular()[clave]; if (!a) return;
+  const pill = { activo: '<span class="pill green">Activa</span>', vendido: '<span class="pill blue">Vendida</span>', baja: '<span class="pill red">Baja</span>' }[a.estado];
+  const sub = [a.info.arete ? `Arete ${a.info.arete}` : '', a.info.raza, a.info.sexo,
+    a.compra ? `comprada el ${fechaMedia(a.compra.fecha)}${a.compra.contraparte ? ' a ' + a.compra.contraparte : ''}` : ''].filter(Boolean).join(' · ');
+  const pend = pendientes();
+  const filaD = (t, v, cls = '') => `<div class="row ${cls}"><div class="grow"><div class="t">${t}</div></div><div class="amt num">${v}</div></div>`;
+  abrirHoja(`<div class="sheet-title">${esc(a.clave)} ${pill}<button class="icon-btn" data-editar style="margin-left:auto" aria-label="Editar datos">${ico('lapiz', 19)}</button></div>
+    <div class="help">${esc(sub) || 'Sin datos'}${a.info.nota ? `<br>${esc(a.info.nota)}` : ''}</div>
+    <div class="stats">
+      <div><div class="k">Costo total</div><div class="v num">${money0(a.costo)}</div></div>
+      <div><div class="k">${a.estado === 'vendido' ? 'Utilidad' : a.estado === 'baja' ? 'Pérdida' : 'Utilidad estimada'}</div><div class="v num ${a.utilidad >= 0 ? 'pos' : 'neg'}">${signo(a.utilidad, money0)}</div></div>
+      <div><div class="k">${a.estado === 'vendido' ? 'Peso de venta' : 'Último peso'}</div><div class="v num">${a.ult ? kg(a.ult.peso) : '—'}</div></div>
+      <div><div class="k">Kilos ganados</div><div class="v num">${a.kgGan != null ? (a.kgGan >= 0 ? '+' : '') + kg(a.kgGan) : '—'}</div></div>
+      <div><div class="k">Ganancia diaria</div><div class="v num">${a.gdp != null ? fmtN.format(a.gdp) + ' kg' : '—'}</div></div>
+      <div><div class="k">Días en tu poder</div><div class="v num">${a.dias}</div></div>
+      <div><div class="k">Precio de equilibrio</div><div class="v num">${a.equilibrio ? money(a.equilibrio) + '/kg' : '—'}</div></div>
+      <div><div class="k">Costo por kg producido</div><div class="v num">${a.costoKgProd != null ? money(a.costoKgProd) : '—'}</div></div>
+    </div>
+    ${a.estado === 'activo' && a.equilibrio ? `<div class="help" style="margin-top:8px">Para no perder, véndela a más de <b class="num">${money(a.equilibrio)}/kg</b> con su último peso.</div>` : ''}
+    ${a.pesos.length >= 2 ? `<div class="field-l" style="margin-top:18px">Peso</div>${grafica(a.pesos)}` : ''}
+    <div class="field-l" style="margin-top:18px">Desglose</div>
+    <div class="resumen desg" style="margin-top:0">
+      ${filaD(`Compra${a.compra && num(a.compra.precio_kg) && num(a.compra.peso) ? ` <span class="muted">${kg(num(a.compra.peso))} × ${money(num(a.compra.precio_kg))}</span>` : ''}`, money(a.costoCompra))}
+      ${a.gCompra ? filaD('Gastos de compra', money(a.gCompra)) : ''}
+      ${filaD('Mantenimiento', money(a.gastos))}
+      ${a.gVenta ? filaD('Gastos de venta', money(a.gVenta)) : ''}
+      ${filaD('Costo total', money(a.costo), 'tot')}
+      ${a.venta ? filaD(`Venta${num(a.venta.precio_kg) && num(a.venta.peso) ? ` <span class="muted">${kg(num(a.venta.peso))} × ${money(num(a.venta.precio_kg))}</span>` : ''}`, `<span class="pos">${money(a.ingreso)}</span>`) : ''}
+      ${a.estado === 'activo' ? filaD(`Valor estimado hoy${a.ult ? ` <span class="muted">${num(cfg.precio) ? 'a ' + money(num(cfg.precio)) + '/kg' : 'a precio de compra'}</span>` : ''}`, money(a.valor)) : ''}
+    </div>
+    ${a.estado === 'activo' ? `<div class="acciones">
+      <button class="btn mid" data-a="pesaje">${ico('pesaje', 18)} Pesar</button><button class="btn mid" data-a="gasto">${ico('gasto', 18)} Gasto</button>
+      <button class="btn mid primary" data-a="venta">${ico('venta', 18)} Vender</button><button class="btn mid danger" data-a="baja">Dar de baja</button></div>` : ''}
+    <div class="field-l" style="margin-top:18px">Bitácora <b>${a.eventos.length}</b></div>
+    <div>${[...a.eventos].reverse().map(e => filaEv(e, pend)).join('')}</div>`, sh => {
+    sh.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const t = b.dataset.a;
+      despues(() => t === 'baja' ? hojaBaja(clave) : abrirCaptura(t, { animal: clave }));
+    });
+    sh.querySelector('[data-editar]').onclick = () => despues(() => hojaEditar(clave));
+    sh.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => despues(() => hojaEvento(b.dataset.ev)));
+  });
+}
+function hojaEditar(clave) {
+  const a = { ...(animal(clave) || { clave }) };
+  abrirHoja(`<div class="sheet-title">Datos de ${esc(clave)}</div>
+    <div class="form"><label>Arete</label><input class="in" data-k="arete" value="${esc(a.arete)}" autocomplete="off">
+    <label>Raza</label><input class="in" data-k="raza" value="${esc(a.raza)}" autocomplete="off">
+    <label>Sexo</label><div class="chips" data-sexo>${['Hembra', 'Macho'].map(s => `<button class="chip ${a.sexo === s ? 'on' : ''}" data-s="${s}">${s}</button>`).join('')}</div>
+    <label>Nota</label><input class="in" data-k="nota" value="${esc(a.nota)}" autocomplete="off"></div>
+    <button class="btn primary block" data-ok style="margin-top:20px">Guardar</button>`, sh => {
+    sh.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { a.sexo = a.sexo === b.dataset.s ? '' : b.dataset.s; sh.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === a.sexo)); });
+    sh.querySelector('[data-ok]').onclick = () => {
+      sh.querySelectorAll('[data-k]').forEach(i => a[i.dataset.k] = i.value.trim());
+      aplicar([{ op: 'animal', animal: { ...a, estado: a.estado || 'activo', creado: a.creado || ahora() } }]);
+      despues(() => fichaAnimal(clave));
+    };
+  });
+}
+function hojaBaja(clave) {
+  let fecha = iso(today());
+  abrirHoja(`<div class="sheet-title">Dar de baja ${esc(clave)}</div>
+    <div class="help">Úsalo si el animal murió o se perdió. Todo lo invertido en él se registra como pérdida.</div>
+    <div class="meta"><label>${ico('cal', 15)}<span data-ft>Hoy</span><input type="date" value="${fecha}" data-fecha></label></div>
+    <div class="form"><label>Causa</label><input class="in" data-causa placeholder="Enfermedad, accidente, robo…" autocomplete="off"></div>
+    <div class="err" data-err></div>
+    <button class="btn primary block" data-ok style="background:var(--red);color:#fff">Dar de baja</button>`, sh => {
+    sh.querySelector('[data-fecha]').onchange = e => { fecha = e.target.value || fecha; sh.querySelector('[data-ft]').textContent = fecha === iso(today()) ? 'Hoy' : fechaCorta(parse(fecha)); };
+    sh.querySelector('[data-ok]').onclick = () => {
+      const ev = { id: uid(), fecha, tipo: 'baja', animales: clave, peso: '', precio_kg: '', monto: 0, gastos_extra: 0, concepto: '', contraparte: '', lote: '', nota: sh.querySelector('[data-causa]').value.trim(), creado: ahora() };
+      const ops = [{ op: 'add', ev }, ...opsEstado([clave], { [clave]: 'baja' })];
+      aplicar(ops); cerrarHoja();
+      toast(`${clave} dada de baja`, { txt: 'Deshacer', fn: () => deshacer(ops) });
+    };
+  });
+}
+
+/* ---------- registrar (+) ---------- */
+let frm = null;
+const MODOS = [['compra', 'Compra'], ['pesaje', 'Pesaje'], ['gasto', 'Gasto'], ['venta', 'Venta']];
+function abrirCaptura(modo = 'compra', pre = {}) {
+  frm = { modo, fecha: iso(today()), err: '', nota: '', animal: pre.animal || '', soloUno: !!pre.animal };
+  iniciarModo();
+  abrirHoja('<div id="cap"></div>', () => dibujar());
+}
+function iniciarModo() {
+  const f = frm;
+  f.err = '';
+  if (f.modo === 'compra') Object.assign(f, { rows: f.rows || [{ clave: siguienteClave(), peso: '', arete: '' }], porKilo: f.porKilo ?? true, precio: f.precio || '', raza: f.raza || '', sexo: f.sexo || '', contraparte: '', gastos: '' });
+  if (f.modo === 'pesaje') f.pesos = f.pesos || {};
+  if (f.modo === 'gasto') Object.assign(f, { concepto: f.concepto || '', monto: f.monto || '', aTodos: f.animal ? false : (f.aTodos ?? true), sel: f.sel || (f.animal ? [f.animal] : []) });
+  if (f.modo === 'venta') Object.assign(f, { peso: f.peso || '', porKilo: f.porKilo ?? true, precio: f.precio || '', contraparte: '', gastos: '' });
+}
+const activos = () => Object.values(calcular()).filter(a => a.estado === 'activo' && a.compra).sort(ordenClave);
+function inp(k, v, ph, extra = '') { return `<input class="in" data-f="${k}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off" ${extra}>`; }
+const dec = 'inputmode="decimal"';
+
+function dibujar() {
+  const el = $('#cap'); if (!el || !frm) return;
+  const f = frm, esHoy = f.fecha === iso(today());
+  let cuerpo = '';
+  if (f.modo === 'compra') {
+    cuerpo = `<div class="field-l">${f.rows.length > 1 ? `Lote de ${f.rows.length} animales` : 'Animal'} <b>clave · peso · arete</b></div>
+      ${f.rows.map((r, i) => `<div class="lote-row">
+        <input class="in num" data-row="${i}" data-rk="clave" value="${esc(r.clave)}" autocapitalize="characters" autocomplete="off" aria-label="Clave">
+        <input class="in num" data-row="${i}" data-rk="peso" value="${esc(r.peso)}" placeholder="Peso kg" ${dec} aria-label="Peso en kg">
+        <input class="in" data-row="${i}" data-rk="arete" value="${esc(r.arete)}" placeholder="Arete" autocomplete="off" aria-label="Arete">
+        ${f.rows.length > 1 ? `<button class="x" data-quitar="${i}" aria-label="Quitar">${ico('x', 16)}</button>` : '<span></span>'}</div>`).join('')}
+      <button class="chip ghost" data-otro style="padding-left:4px">+ Agregar otro animal al lote</button>
+      <div class="field-l">Precio</div>
+      <div class="seg-ctl" style="margin-bottom:8px"><button data-pk="1" class="${f.porKilo ? 'on' : ''}">Por kilo</button><button data-pk="0" class="${f.porKilo ? '' : 'on'}">Por cabeza</button></div>
+      ${inp('precio', f.precio, f.porKilo ? '$ por kilo' : '$ por cabeza', dec + ' style="font-family:var(--num)"')}
+      <div class="field-l">Proveedor y gastos de compra <b>flete, comisión, guía</b></div>
+      <div class="dos">${inp('contraparte', f.contraparte, 'A quién le compraste')}${inp('gastos', f.gastos, '$ gastos (total)', dec)}</div>
+      <div class="field-l">Raza y sexo <b>opcional</b></div>
+      <div class="dos">${inp('raza', f.raza, 'Raza')}<div class="chips" style="flex-wrap:nowrap">${['Hembra', 'Macho'].map(s => `<button class="chip ${f.sexo === s ? 'on' : ''}" data-sexo="${s}" style="flex:1;justify-content:center;height:46px;border-radius:12px">${s}</button>`).join('')}</div></div>
+      <div class="resumen" id="tot"></div>`;
+  } else if (f.modo === 'pesaje') {
+    const ls = activos().filter(a => !f.soloUno || a.clave === f.animal);
+    cuerpo = ls.length ? `<div class="field-l">${f.soloUno ? 'Nuevo peso' : 'Escribe el peso de los que pesaste'} ${f.soloUno ? '' : '<b>deja vacíos los demás</b>'}</div>
+      <div>${ls.map(a => `<div class="pes-row"><div><div class="t"><b>${esc(a.clave)}</b>${a.info.arete ? ` <span class="muted">· ${esc(a.info.arete)}</span>` : ''}</div>
+        <div class="s" data-dif="${esc(a.clave)}">${a.ult ? `antes ${kg(a.ult.peso)} · ${fechaMedia(a.ult.fecha)}` : 'sin peso'}</div></div>
+        <input class="in num" data-peso="${esc(a.clave)}" value="${esc(f.pesos[a.clave] || '')}" placeholder="kg" ${dec}></div>`).join('')}</div>
+      ${f.soloUno ? `<button class="chip ghost" data-todos style="padding-left:0;margin-top:6px">Pesar a todo el hato</button>` : ''}`
+      : '<div class="empty">No hay animales activos para pesar</div>';
+  } else if (f.modo === 'gasto') {
+    const act = activos();
+    cuerpo = `<div class="field-l">Monto</div><input class="in big num" data-f="monto" value="${esc(f.monto)}" placeholder="$0" ${dec} style="text-align:center">
+      <div class="field-l">Concepto</div><div class="chips">${conceptos().map(c => `<button class="chip ${f.concepto === c ? 'on' : ''}" data-con="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <div class="field-l">¿A quién se carga?</div>
+      <div class="seg-ctl"><button data-todos-g="1" class="${f.aTodos ? 'on' : ''}">Todas las activas (${act.length})</button><button data-todos-g="0" class="${f.aTodos ? '' : 'on'}">Elegir</button></div>
+      ${f.aTodos ? '' : `<div class="chips" style="margin-top:10px">${act.map(a => `<button class="chip ${f.sel.includes(a.clave) ? 'on' : ''}" data-selg="${esc(a.clave)}">${esc(a.clave)}</button>`).join('')}</div>`}
+      <div class="resumen" id="tot"></div>`;
+  } else if (f.modo === 'venta') {
+    const act = activos(), sa = f.animal ? calcular()[f.animal] : null;
+    cuerpo = `<div class="field-l">Animal</div><div class="chips">${act.map(a => `<button class="chip ${f.animal === a.clave ? 'on' : ''}" data-ani="${esc(a.clave)}">${esc(a.clave)}</button>`).join('') || '<span class="help">No hay animales activos</span>'}</div>
+      <div class="field-l">Peso a la venta ${sa && sa.ult ? `<b>último ${kg(sa.ult.peso)} · ${fechaMedia(sa.ult.fecha)}</b>` : ''}</div>${inp('peso', f.peso, 'kg', dec + ' style="font-family:var(--num)"')}
+      <div class="field-l">Precio</div>
+      <div class="seg-ctl" style="margin-bottom:8px"><button data-pk="1" class="${f.porKilo ? 'on' : ''}">Por kilo</button><button data-pk="0" class="${f.porKilo ? '' : 'on'}">Por cabeza</button></div>
+      ${inp('precio', f.precio, f.porKilo ? '$ por kilo' : '$ por cabeza', dec + ' style="font-family:var(--num)"')}
+      <div class="field-l">Comprador y gastos de venta <b>comisión, flete</b></div>
+      <div class="dos">${inp('contraparte', f.contraparte, 'A quién le vendiste')}${inp('gastos', f.gastos, '$ gastos', dec)}</div>
+      <div class="resumen" id="tot"></div>`;
+  }
+  el.innerHTML = `<div class="seg-ctl">${MODOS.map(([k, l]) => `<button data-modo="${k}" class="${f.modo === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="meta"><label>${ico('cal', 15)}${esHoy ? 'Hoy' : esc(fechaCorta(parse(f.fecha)))}<input type="date" value="${f.fecha}" data-fecha></label></div>
+    ${cuerpo}
+    <input class="in" data-f="nota" value="${esc(f.nota)}" placeholder="Nota (opcional)" autocomplete="off" style="margin-top:12px">
+    <div class="save-bar"><div class="err" id="cap-err">${esc(f.err)}</div><button class="btn primary block" data-guardar>Guardar ${MODOS.find(m => m[0] === f.modo)[1].toLowerCase()}</button></div>`;
+  totales();
+}
+
+function totales() {
+  const el = $('#tot'); if (!el || !frm) return;
+  const f = frm, filaT = (t, v, cls = '') => `<div class="row"><div class="grow"><div class="t ${cls}">${t}</div></div><div class="amt num ${cls}">${v}</div></div>`;
+  if (f.modo === 'compra') {
+    const n = f.rows.length, kgs = f.rows.reduce((s, r) => s + num(r.peso), 0), p = num(f.precio), g = num(f.gastos);
+    const compra = f.porKilo ? kgs * p : n * p;
+    el.innerHTML = filaT(`${n} ${n === 1 ? 'animal' : 'animales'}${kgs ? ' · ' + kg(kgs) : ''}`, money(compra))
+      + (g ? filaT(`Gastos de compra${n > 1 ? ` <span class="muted">${money(g / n)} c/u</span>` : ''}`, money(g)) : '')
+      + filaT('<b>Total de la compra</b>', `<b>${money(compra + g)}</b>`);
+  } else if (f.modo === 'gasto') {
+    const n = f.aTodos ? activos().length : f.sel.length, m = num(f.monto);
+    el.innerHTML = filaT(n ? `Se reparte entre ${n} ${n === 1 ? 'animal' : 'animales'}` : 'Elige al menos un animal', n ? `${money(m / n)} c/u` : '—');
+  } else if (f.modo === 'venta') {
+    const a = f.animal ? calcular()[f.animal] : null;
+    if (!a) { el.innerHTML = filaT('Elige el animal que vendiste', ''); return; }
+    const venta = f.porKilo ? num(f.peso) * num(f.precio) : num(f.precio), g = num(f.gastos);
+    const costo = a.costo + g, u = venta - costo;
+    el.innerHTML = filaT('Venta', money(venta)) + filaT(`Costo total <span class="muted">${g ? 'con gastos de venta' : ''}</span>`, '−' + money(costo))
+      + filaT('<b>Utilidad</b>', `<b class="${u >= 0 ? 'pos' : 'neg'}">${signo(u)}</b>`)
+      + (a.pesoIni && num(f.peso) ? filaT(`Ganó ${kg(num(f.peso) - a.pesoIni)} en ${diffDays(parse(a.compra.fecha), parse(f.fecha))} días`, costo > 0 ? pct(u / costo) : '') : '')
+      + (a.ult ? filaT(`Equilibrio con ${kg(num(f.peso) || a.ult.peso)}`, money(costo / (num(f.peso) || a.ult.peso)) + '/kg') : '');
+  }
+}
+
+function errorCap(msg) {
+  frm.err = msg; $('#cap-err').textContent = msg;
+  const s = $('#sheet'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake');
+}
+function opsEstado(claves, estados) {
+  return claves.map(c => { const a = animal(c) || { clave: c, creado: ahora() }; return { op: 'animal', animal: { ...a, estado: estados[c] } }; });
+}
+function guardarCaptura() {
+  const f = frm, ops = [], base = { fecha: f.fecha || iso(today()), nota: f.nota.trim(), creado: ahora(), peso: '', precio_kg: '', monto: 0, gastos_extra: 0, concepto: '', contraparte: '', lote: '' };
+  let msg = '';
+  if (f.modo === 'compra') {
+    const rows = f.rows.map(r => ({ ...r, clave: r.clave.trim().toUpperCase(), peso: num(r.peso) }));
+    const vistos = new Set();
+    for (const r of rows) {
+      if (!r.clave) return errorCap('Falta la clave de un animal');
+      if (vistos.has(r.clave) || animal(r.clave)) return errorCap(`La clave ${r.clave} ya existe`);
+      vistos.add(r.clave);
+      if (f.porKilo && !(r.peso > 0)) return errorCap(`Escribe el peso de ${r.clave}`);
+    }
+    const p = num(f.precio); if (!(p > 0)) return errorCap(f.porKilo ? 'Escribe el precio por kilo' : 'Escribe el precio por cabeza');
+    const g = num(f.gastos) / rows.length, lote = rows.length > 1 ? 'L-' + uid().slice(-5).toUpperCase() : '';
+    rows.forEach(r => {
+      ops.push({ op: 'animal', animal: { clave: r.clave, arete: r.arete.trim(), raza: f.raza.trim(), sexo: f.sexo, estado: 'activo', nota: '', creado: ahora() } });
+      ops.push({ op: 'add', ev: { ...base, id: uid(), tipo: 'compra', animales: r.clave, peso: r.peso || '', precio_kg: f.porKilo ? p : '', monto: Math.round((f.porKilo ? r.peso * p : p) * 100) / 100, gastos_extra: Math.round(g * 100) / 100, contraparte: f.contraparte.trim(), lote } });
+    });
+    msg = rows.length > 1 ? `Lote de ${rows.length} animales registrado` : `${rows[0].clave} registrada`;
+  } else if (f.modo === 'pesaje') {
+    Object.entries(f.pesos).forEach(([c, v]) => { if (num(v) > 0) ops.push({ op: 'add', ev: { ...base, id: uid(), tipo: 'pesaje', animales: c, peso: num(v) } }); });
+    if (!ops.length) return errorCap('Escribe al menos un peso');
+    msg = ops.length === 1 ? `Peso de ${ops[0].ev.animales} guardado` : `${ops.length} pesos guardados`;
+  } else if (f.modo === 'gasto') {
+    const m = num(f.monto); if (!(m > 0)) return errorCap('Escribe el monto');
+    if (!f.concepto) return errorCap('Elige el concepto');
+    const cs = f.aTodos ? activos().map(a => a.clave) : f.sel;
+    if (!cs.length) return errorCap('Elige a qué animales se carga');
+    ops.push({ op: 'add', ev: { ...base, id: uid(), tipo: 'gasto', animales: cs.join(','), monto: m, concepto: f.concepto } });
+    msg = `Gasto de ${money(m)} guardado`;
+  } else if (f.modo === 'venta') {
+    if (!f.animal) return errorCap('Elige el animal');
+    const peso = num(f.peso), p = num(f.precio);
+    if (f.porKilo && !(peso > 0)) return errorCap('Escribe el peso de venta');
+    if (!(p > 0)) return errorCap('Escribe el precio');
+    ops.push({ op: 'add', ev: { ...base, id: uid(), tipo: 'venta', animales: f.animal, peso: peso || '', precio_kg: f.porKilo ? p : '', monto: Math.round((f.porKilo ? peso * p : p) * 100) / 100, gastos_extra: num(f.gastos), contraparte: f.contraparte.trim() } });
+    ops.push(...opsEstado([f.animal], { [f.animal]: 'vendido' }));
+    msg = `Venta de ${f.animal} guardada`;
+  }
+  LS.set('gn_modo', f.modo);
+  aplicar(ops); cerrarHoja();
+  toast(msg, { txt: 'Deshacer', fn: () => deshacer(ops) });
+}
+function deshacer(ops) {
+  const inv = [];
+  ops.forEach(o => {
+    if (o.op === 'add') inv.push({ op: 'del', id: o.ev.id });
+    if (o.op === 'animal') {
+      if (ops.some(x => x.op === 'add' && x.ev.tipo === 'compra' && x.ev.animales === o.animal.clave)) inv.push({ op: 'animaldel', clave: o.animal.clave });
+      else inv.push({ op: 'animal', animal: { ...o.animal, estado: 'activo' } });
+    }
+  });
+  aplicar(inv); toast('Registro deshecho');
+}
+
+const sheetEl = document.getElementById('sheet');
+sheetEl.addEventListener('click', e => {
+  if (!$('#cap') || !frm) return;
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, f = frm;
+  if (d.guardar !== undefined) return guardarCaptura();
+  f.err = '';
+  if (d.modo) { f.modo = d.modo; if (d.modo !== 'pesaje') f.soloUno = false; iniciarModo(); }
+  else if (d.otro !== undefined) f.rows.push({ clave: siguienteClave(f.rows.map(r => r.clave)), peso: '', arete: '' });
+  else if (d.quitar !== undefined) f.rows.splice(+d.quitar, 1);
+  else if (d.pk !== undefined) f.porKilo = d.pk === '1';
+  else if (d.sexo !== undefined) f.sexo = f.sexo === d.sexo ? '' : d.sexo;
+  else if (d.todos !== undefined) f.soloUno = false;
+  else if (d.con !== undefined) f.concepto = d.con;
+  else if (d.todosG !== undefined) f.aTodos = d.todosG === '1';
+  else if (d.selg !== undefined) f.sel = f.sel.includes(d.selg) ? f.sel.filter(x => x !== d.selg) : [...f.sel, d.selg];
+  else if (d.ani !== undefined) f.animal = d.ani;
+  else return;
+  dibujar();
+  if (d.otro !== undefined) { const ins = sheetEl.querySelectorAll('[data-rk="peso"]'); ins[ins.length - 1]?.focus(); }
+});
+sheetEl.addEventListener('input', e => {
+  if (!$('#cap') || !frm) return;
+  const t = e.target, d = t.dataset, f = frm;
+  if (d.row !== undefined) f.rows[+d.row][d.rk] = t.value;
+  else if (d.peso !== undefined) {
+    f.pesos[d.peso] = t.value;
+    const a = calcular()[d.peso], s = sheetEl.querySelector(`[data-dif="${CSS.escape(d.peso)}"]`);
+    if (a && s && a.ult) { const v = num(t.value); s.innerHTML = v > 0 ? `antes ${kg(a.ult.peso)} · <span class="${v >= a.ult.peso ? 'pos' : 'neg'}">${v >= a.ult.peso ? '+' : '−'}${kg(Math.abs(v - a.ult.peso))}${diffDays(parse(a.ult.fecha), parse(f.fecha)) > 0 ? ` · ${fmtN.format((v - a.ult.peso) / diffDays(parse(a.ult.fecha), parse(f.fecha)))} kg/día` : ''}</span>` : `antes ${kg(a.ult.peso)} · ${fechaMedia(a.ult.fecha)}`; }
+  }
+  else if (d.f) f[d.f] = t.value;
+  else if (d.fecha !== undefined) { if (t.value) { f.fecha = t.value; dibujar(); } return; }
+  totales();
+});
+
+/* ---------- detalle de un registro ---------- */
+function hojaEvento(id) {
+  const e = db.eventos.find(x => x.id === id); if (!e) return;
+  const cs = lista(e.animales);
+  abrirHoja(`<div class="sheet-title" style="font-size:20px">${tituloEv(e)}</div>
+    <div class="help">${esc(fechaMedia(e.fecha))}${detalleEv(e) ? ' · ' + esc(detalleEv(e)) : ''}</div>
+    <div style="font-size:34px;font-weight:600;margin:10px 0 2px">${importeEv(e)}</div>
+    ${e.tipo === 'gasto' && cs.length > 1 ? `<div class="help">Repartido entre: ${cs.map(esc).join(', ')}</div>` : ''}
+    ${e.lote ? `<div class="help">Lote ${esc(e.lote)}</div>` : ''}
+    <div class="meta" style="margin-top:14px"><label>${ico('cal', 15)}Cambiar fecha<input type="date" value="${esc(e.fecha)}" data-mfecha></label>
+      ${cs.length === 1 ? `<button data-ver>Ver ${esc(cs[0])}</button>` : ''}</div>
+    <div class="err" data-err></div>
+    <div style="display:flex;gap:10px;margin-top:8px"><button class="btn block" data-cerrar>Cerrar</button><button class="btn block danger" data-borrar>Eliminar</button></div>`, sh => {
+    let armado = false;
+    sh.querySelector('[data-cerrar]').onclick = cerrarHoja;
+    const ver = sh.querySelector('[data-ver]'); if (ver) ver.onclick = () => despues(() => fichaAnimal(cs[0]));
+    sh.querySelector('[data-mfecha]').onchange = ev => {
+      const f = ev.target.value; if (!f || f === e.fecha) return;
+      aplicar([{ op: 'add', ev: { ...e, id: uid(), fecha: f } }, { op: 'del', id: e.id }]);
+      cerrarHoja(); toast(`Fecha cambiada al ${fechaCorta(parse(f))}`);
+    };
+    sh.querySelector('[data-borrar]').onclick = ev => {
+      if (e.tipo === 'compra') {
+        const otros = db.eventos.filter(x => x.id !== e.id && lista(x.animales).includes(cs[0]));
+        if (otros.length) { sh.querySelector('[data-err]').textContent = `Primero elimina ${otros.length === 1 ? 'el otro registro' : `los otros ${otros.length} registros`} de ${cs[0]} (en la Bitácora)`; return; }
+      }
+      if (!armado) { armado = true; ev.currentTarget.textContent = e.tipo === 'compra' ? `Toca otra vez: se borra ${cs[0]}` : 'Toca otra vez para eliminar'; return; }
+      const ops = [{ op: 'del', id: e.id }];
+      if (e.tipo === 'compra') ops.push({ op: 'animaldel', clave: cs[0] });
+      if (e.tipo === 'venta' || e.tipo === 'baja') ops.push(...opsEstado(cs, { [cs[0]]: 'activo' }));
+      const previo = animal(cs[0]);
+      aplicar(ops); cerrarHoja();
+      toast('Registro eliminado', { txt: 'Deshacer', fn: () => {
+        const back = [{ op: 'add', ev: { ...e, id: uid() } }];
+        if (e.tipo === 'compra' && previo) back.unshift({ op: 'animal', animal: previo });
+        if (e.tipo === 'venta' || e.tipo === 'baja') back.push(...opsEstado(cs, { [cs[0]]: e.tipo === 'venta' ? 'vendido' : 'baja' }));
+        aplicar(back);
+      } });
+    };
+  });
+}
+
+/* ---------- ajustes ---------- */
+function hojaAjustes() {
+  abrirHoja(`<div class="sheet-title">Ajustes</div>
+    <div class="form">
+      <label>Precio de mercado por kilo <span class="muted">· para estimar cuánto vale tu hato hoy</span></label>
+      <input class="in num" data-precio inputmode="decimal" placeholder="$ por kg" value="${num(cfg.precio) || ''}">
+    </div>
+    <div class="help" style="margin-top:6px">Si lo dejas vacío, se usa el precio por kilo al que compraste cada animal.</div>
+    <div class="h2" style="margin:22px 2px 0">Google Sheets</div>
+    <div class="help">Conecta tu hoja para guardar todo en la nube. Sin conexión, los datos se quedan solo en este iPhone.</div>
+    <div class="form">
+      <label>URL de Apps Script</label><input class="in" data-url placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cfg.url)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label>PIN</label><input class="in" data-pin inputmode="numeric" value="${esc(cfg.pin)}" autocomplete="off">
+    </div>
+    <div class="err" id="cfg-err">${sync.estado === 'err' ? esc(sync.msg) : ''}</div>
+    <button class="btn primary block" data-conectar>${cfg.url ? 'Guardar y sincronizar' : 'Conectar'}</button>
+    ${cfg.url ? '<button class="btn block danger" data-desc style="margin-top:10px;font-size:15px">Desconectar</button>' : ''}`, sh => {
+    sh.querySelector('[data-precio]').onchange = e => { cfg.precio = num(e.target.value); guardar(); primerDibujo = true; render(); };
+    const dsc = sh.querySelector('[data-desc]');
+    if (dsc) dsc.onclick = () => { cfg.url = ''; cfg.pin = ''; queue = []; sync.estado = 'local'; guardar(); cerrarHoja(); render(); toast('Desconectado'); };
+    sh.querySelector('[data-conectar]').onclick = async e => {
+      cfg.precio = num(sh.querySelector('[data-precio]').value);
+      const url = sh.querySelector('[data-url]').value.trim(), pin = sh.querySelector('[data-pin]').value.trim(), err = sh.querySelector('#cfg-err');
+      if (!url && !cfg.url) { guardar(); cerrarHoja(); render(); return; }
+      if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(url)) { err.textContent = 'La URL debe terminar en /exec'; return; }
+      if (!pin) { err.textContent = 'Escribe el PIN de la hoja Config'; return; }
+      e.currentTarget.textContent = 'Conectando…'; err.textContent = '';
+      try {
+        const nueva = url !== cfg.url;
+        const j = await llamar({ action: 'ops', ops: nueva ? [] : queue }, url, pin);
+        if (nueva && db.eventos.length && !cfg.url) toast('Los registros de prueba se quedaron fuera');
+        cfg.url = url; cfg.pin = pin; queue = []; db = normalizar(j.data); sync.estado = 'ok'; guardar(); cerrarHoja(); primerDibujo = true; render();
+        toast('Conectado a Google Sheets');
+      } catch (x) { err.textContent = x.message; e.currentTarget.textContent = 'Reintentar'; }
+    };
+  });
+}
+function exportarCSV(tipo) {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  let cols, filas;
+  if (tipo === 'animales') {
+    cols = ['clave', 'arete', 'raza', 'sexo', 'estado', 'fecha_compra', 'peso_compra', 'costo_compra', 'gastos_compra', 'mantenimiento', 'gastos_venta', 'costo_total', 'ultimo_peso', 'kg_ganados', 'kg_dia', 'dias', 'fecha_cierre', 'venta', 'utilidad'];
+    const r2 = n => n == null ? '' : Math.round(n * 100) / 100;
+    filas = Object.values(calcular()).sort(ordenClave).map(a => [a.clave, a.info.arete, a.info.raza, a.info.sexo, a.estado, a.compra?.fecha, a.pesoIni, r2(a.costoCompra), r2(a.gCompra), r2(a.gastos), r2(a.gVenta), r2(a.costo), a.ult?.peso, r2(a.kgGan), r2(a.gdp), a.dias, a.cierre, r2(a.ingreso), a.estado === 'activo' ? '' : r2(a.utilidad)]);
+  } else {
+    cols = ['fecha', 'tipo', 'animales', 'peso', 'precio_kg', 'monto', 'gastos_extra', 'concepto', 'contraparte', 'lote', 'nota'];
+    filas = [...db.eventos].sort(ordenEv).map(e => cols.map(c => e[c]));
+  }
+  const csv = [cols.join(',')].concat(filas.map(f => f.map(q).join(','))).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+  a.download = `ganado-${tipo}-${iso(today())}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------- sincronización ---------- */
+function aplicarLocal(op) {
+  if (op.op === 'add' && !db.eventos.some(e => e.id === op.ev.id)) db.eventos.push({ ...op.ev });
+  if (op.op === 'del') db.eventos = db.eventos.filter(e => e.id !== op.id);
+  if (op.op === 'animal') { const i = db.animales.findIndex(a => a.clave === op.animal.clave); if (i > -1) db.animales[i] = { ...op.animal }; else db.animales.push({ ...op.animal }); }
+  if (op.op === 'animaldel') db.animales = db.animales.filter(a => a.clave !== op.clave);
+}
+function aplicar(ops) {
+  ops.forEach(aplicarLocal);
+  if (cfg.url) { queue.push(...ops); sync.estado = 'wait'; }
+  guardar(); render(); subir();
+}
+async function llamar(body, url = cfg.url, pin = cfg.pin) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify({ ...body, pin }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', signal: ctl.signal });
+    const j = await r.json().catch(() => { throw new Error('Respuesta inválida. ¿Implementaste como aplicación web con acceso para cualquier usuario?'); });
+    if (!j.ok) throw new Error(j.error || 'Error del servidor');
+    return j;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Google tardó demasiado. Se reintentará.');
+    if (e instanceof TypeError) throw new Error('Sin conexión. Se guardará cuando vuelva la señal.');
+    throw e;
+  } finally { clearTimeout(to); }
+}
+let subiendo = false;
+async function subir() {
+  if (!cfg.url || subiendo) return;
+  subiendo = true;
+  const enviados = queue.length;
+  try {
+    const j = await llamar({ action: 'ops', ops: queue.slice(0, enviados) });
+    queue = queue.slice(enviados);
+    db = normalizar(j.data);
+    queue.forEach(aplicarLocal);
+    sync = { estado: queue.length ? 'wait' : 'ok', msg: '' };
+  } catch (e) {
+    sync = { estado: 'err', msg: e.message };
+  } finally {
+    subiendo = false; guardar();
+    if (!abierta) render(); else { const t = window.scrollY; render(); window.scrollTo(0, t); }
+    if (sync.estado === 'wait') setTimeout(subir, 300);
+  }
+}
+
+/* ---------- eventos globales ---------- */
+document.querySelector('nav.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'fab') return abrirCaptura(activos().length ? LS.get('gn_modo', 'gasto') : 'compra');
+  if (b.dataset.tab) irA(b.dataset.tab);
+});
+$('#app').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.act === 'ajustes') return hojaAjustes();
+  if (d.tabGo) return irA(d.tabGo);
+  if (d.nuevo) return abrirCaptura(d.nuevo);
+  if (d.ev) return hojaEvento(d.ev);
+  if (d.animal) return fichaAnimal(d.animal);
+  if (d.pesar) return abrirCaptura('pesaje', { animal: d.pesar });
+  if (d.fg) { filtroGanado = d.fg; return render(); }
+  if (d.per) { periodoRep = d.per; return render(); }
+  if (d.csv) return exportarCSV(d.csv);
+});
+$('#app').addEventListener('change', e => { if (e.target.dataset.fb) { filtroBit[e.target.dataset.fb] = e.target.value; render(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { render(); subir(); } });
+window.addEventListener('online', subir);
+
+render();
+subir();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
